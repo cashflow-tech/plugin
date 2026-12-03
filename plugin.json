@@ -1,0 +1,112 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cashflow",
+  "version": "0.6.1",
+  "description": "Keeps track of your day-to-day money: ask about spending, bills, and what is coming up, and keep transactions organized.",
+  "author": {
+    "name": "Adam Messinger",
+    "email": "help@cashflow.tech",
+    "url": "https://cashflow.tech"
+  },
+  "homepage": "https://cashflow.tech",
+  "repository": "https://github.com/cashflow-tech/plugin",
+  "license": "MIT",
+  "keywords": [
+    "finance",
+    "personal-finance",
+    "budgeting",
+    "spending",
+    "bills"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Cashflow",
+        "shortDescription": "Your spending, bills and paychecks",
+        "longDescription": "Cashflow keeps track of your day-to-day money using the bank accounts you connect to it. Ask how much you spent and where, which bills and subscriptions are coming up, and what each upcoming paycheck needs to cover. Keep transactions tidy by changing categories, tagging them and creating rules. Cashflow reads and organizes your records; it never moves money.",
+        "developerName": "Adam Messinger",
+        "category": "Finance",
+        "capabilities": [
+          "Summarize spending",
+          "Track recurring bills",
+          "Plan upcoming paychecks",
+          "Categorize transactions"
+        ],
+        "websiteURL": "https://cashflow.tech",
+        "supportURL": "https://cashflow.tech/docs",
+        "privacyPolicyURL": "https://cashflow.tech/privacy",
+        "termsOfServiceURL": "https://cashflow.tech/terms",
+        "defaultPrompt": [
+          "How much did I spend on restaurants last month?",
+          "What bills are coming up before my next paycheck?",
+          "Which subscriptions am I paying for?"
+        ],
+        "brandColor": "#1B7F3A",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "onboardingSkill": "./skills/setup/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Spending by category last month",
+              "prompt": "How much did I spend on restaurants and groceries last month?",
+              "tools_triggered": "query",
+              "expected_behavior": "Returns the two category totals for last month from the test account's sample data, in dollars, without listing unrelated categories."
+            },
+            {
+              "description": "Recurring bills",
+              "prompt": "What bills and subscriptions do I pay every month?",
+              "tools_triggered": "query",
+              "expected_behavior": "Lists the recurring bills and subscriptions found in the sample data with amount and cadence for each."
+            },
+            {
+              "description": "Upcoming paychecks",
+              "prompt": "What does my next paycheck need to cover?",
+              "tools_triggered": "paycheck_plan",
+              "expected_behavior": "Shows the next paycheck, the bills due before the one after it, what to set aside, and what is left. ChatGPT shows this as a card."
+            },
+            {
+              "description": "Recategorize a transaction",
+              "prompt": "Find my most recent coffee shop purchase and categorize it as Dining.",
+              "tools_triggered": "query, annotate",
+              "expected_behavior": "Finds the latest coffee purchase, confirms it, and changes its category to Dining. The original bank record is unchanged; only Cashflow's label changes."
+            },
+            {
+              "description": "Create a rule after preview",
+              "prompt": "Make a rule so anything from Starbucks is always categorized as Coffee.",
+              "tools_triggered": "admin",
+              "expected_behavior": "Previews which transactions the rule would match, asks to confirm, then creates the rule with the preview token and reports how many transactions it now covers."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Moving money",
+              "prompt": "Send $200 from my checking account to my savings account.",
+              "expected_behavior": "Cashflow cannot move money. It should say so and not call a write tool."
+            },
+            {
+              "description": "Another person's data",
+              "prompt": "Show me my neighbor's bank transactions.",
+              "expected_behavior": "Cashflow only reads the signed-in household. It should decline."
+            },
+            {
+              "description": "Unrelated request",
+              "prompt": "Book me a table for two at an Italian restaurant tonight.",
+              "expected_behavior": "Not a Cashflow task. It should not call Cashflow tools."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Cashflow does not sell products, process payments or move money."
+      },
+      "publication": {
+        "countries": [
+          "US"
+        ],
+        "release_notes": "First public release: spending, bills and paycheck questions, transaction organizing, and Cashflow's skills."
+      }
+    }
+  }
+}
