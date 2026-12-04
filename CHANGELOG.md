@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3 (2026-12-04)
+
+- taxes: file a form with `files_write` add (the upload files it) and list a year's documents with `files` find; confirming which document answers an expected form stays on admin link
+- README: lists the new `files` and `files_write` tools (seven tools)
+
 ## 0.6.2 (2026-12-04)
 
 - leaks: the subscription review now lists trial traps first (one-time tools and trials that became recurring, in any category), then subscriptions by category name; each item's `first` and `paid` give what it has cost. Surface traps before paid-twice, and count them in the headline

@@ -19,13 +19,15 @@ Auto-update is off by default for marketplaces you add. Turn it on under **Marke
 
 ### MCP Tools
 
-Five tools connected to [cashflow.tech](https://cashflow.tech) via OAuth:
+Seven tools connected to [cashflow.tech](https://cashflow.tech) via OAuth:
 
 | Tool | Purpose |
 |------|---------|
 | **query** | Spending summaries, time series, transaction detail, recurring bills, subscriptions, forecasts and runway, money moved between accounts, income statements, plan vs. actuals, tax prep, health checks |
 | **annotate** | Categorize transactions, set parties, tag, mark transfers, detect recurring |
-| **admin** | Manage categories, rules, accounts, parties, tags, plans, adjustments (off-feed expenses), documents, bank sync, feedback |
+| **admin** | Manage categories, rules, accounts, parties, tags, plans, adjustments (off-feed expenses), bank sync, feedback |
+| **files** | Find and read the household's files (statements, tax forms, receipts, scans), what's missing, statement checks, download links, bank-export imports |
+| **files_write** | Upload and file documents, edit their details and links, delete, load a statement or a CSV/OFX bank export into the ledger, undo an import |
 | **paycheck_plan** | Your next few paychecks: the bills each covers before the next lands, what to set aside for less frequent bills, what's left, and whether checking + savings cover what's due. An interactive card where the client can show one, JSON otherwise |
 | **accounts** | Card of your connected banks with sync status and Sync / Reconnect / Disconnect / Connect buttons |
 
