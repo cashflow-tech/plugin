@@ -10,7 +10,7 @@
     {
       "id": 2,
       "prompt": "audit my subscriptions. how much am i paying for things i'm not using?",
-      "expected_output": "Subscription-focused report (the $ARGUMENTS narrowing) built on one { subscriptions: true } call, not re-derived from recurring or detail rows. Leads with twice (one service paid on two series), then overlap (competing services side by side, asked about, never 'cancel this'), bundled, looks_new, price changes, stopped and check_category. Yearly cost is the unit; total.yearly is context, not the leak. billed_through.apple.not_in_list is stated as Apple money the list can't explain, with where to look (iPhone Settings › name › Subscriptions) — no guessed app names.",
+      "expected_output": "Subscription-focused report (the $ARGUMENTS narrowing) built on one { subscriptions: true } call, not re-derived from recurring or detail rows. Leads with traps (one-time tools or trials turned recurring, each with what it has cost since its first charge), then twice (one service paid on two series), then overlap (competing services side by side, asked about, never 'cancel this'), bundled, looks_new, price changes, stopped and check_category. Yearly cost is the unit; total.yearly is context, not the leak. billed_through.apple.not_in_list is stated as Apple money the list can't explain, with where to look (iPhone Settings › name › Subscriptions) — no guessed app names.",
       "files": []
     },
     {

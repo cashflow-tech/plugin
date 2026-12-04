@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 (2026-12-04)
+
+- leaks: the subscription review now lists trial traps first (one-time tools and trials that became recurring, in any category), then subscriptions by category name; each item's `first` and `paid` give what it has cost. Surface traps before paid-twice, and count them in the headline
+
 ## 0.6.1 (2026-11-25)
 
 - taxes: filing a form needs file access; without it, the person is sent to an assistant that has it, and the rest of the year carries on with what is already filed
