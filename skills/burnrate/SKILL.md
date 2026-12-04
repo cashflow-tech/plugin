@@ -43,7 +43,7 @@ Burn rate is the floor — the minimum you spend each month before any discretio
    - **Frame as % of take-home**: divide total monthly burn by `paychecks.totals.monthly_avg` and present as "$X/mo = Y% of your take-home." Sethi's Conscious Spending Plan targets Fixed Costs at 50–60% of take-home — over 60% means the user is structurally over-committed; under 50% means there's slack for savings/investing. **Skip the % line entirely** if `paychecks.totals.monthly_avg` is missing, near zero, or `irregular_income_90d` is large relative to it (variable income makes the ratio meaningless).
 
 6. **Classify obligations.** Split the burn in two, using Cashflow's definition rather than your own:
-   - **Subscriptions** (could cancel tomorrow): `subscriptions.total.monthly` — every live subscription, by `kinds`
+   - **Subscriptions** (could cancel tomorrow): `subscriptions.total.monthly` — every live subscription, trial traps and by category
    - **Fixed obligations** (rent/mortgage, utilities, insurance, loan payments, property tax, car payment): the burn minus that
    - Present each group's total and percentage of burn
 

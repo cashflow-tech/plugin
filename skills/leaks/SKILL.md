@@ -39,7 +39,7 @@ The report has eight sections. Run them in order. Each is independent — if a s
 
 ### 1. Subscription leaks
 
-One call does the finding. Cashflow decides what a subscription is, what kind it is, what competes, what is paid twice, what stopped and what looks new. Don't re-derive any of it from `recurring` or from detail rows: the read and this skill must agree.
+One call does the finding. Cashflow decides what a subscription is, which ones are trial traps, what competes, what is paid twice, what stopped and what looks new. Don't re-derive any of it from `recurring` or from detail rows: the read and this skill must agree.
 
 ```json
 { "subscriptions": true }
@@ -47,8 +47,11 @@ One call does the finding. Cashflow decides what a subscription is, what kind it
 
 A subscription is a live recurring charge in Media (any) or Health › Gym. Its category decides, so the person moves one in or out by recategorizing. Bills — rent, utilities, insurance, loans — are never in it, so there is no rent-sized "leak" to explain away.
 
+The list comes back as `traps` first, then `categories`, each category by its name with its monthly and yearly total. Every item carries `first` (its first charge) and `paid` (what it has cost since).
+
 Surface, in order (skip what's absent):
 
+- **`traps`** — a one-time web tool or trial that turned into a recurring charge (PDF and form fillers, people-search, credit-score trials), whatever its category. The likeliest money nobody meant to spend. Give each one's monthly cost and what it has cost since `first` ("IdentityIQ: $34.99 a month, $510 since September 2025"), and ask whether they meant to keep it.
 - **`twice`** — one service paid on two series this cycle (two Audible memberships, Spotify Family and Individual, Google One on two cards). The clearest leak. Name both charges and accounts.
 - **`overlap`** — competing services side by side, with the combined monthly and yearly cost ("Netflix, Hulu and Peacock: $46 a month"). Ask whether they still use each. Never tell them to cancel; keeping both is often deliberate. `bundled` names one they pay for that another already includes ("Amazon Prime includes Prime Video").
 - **`looks_new`** — two or three month-apart charges that detection hasn't confirmed yet: often a trial that became paid. Ask whether it's theirs. A charge they tag `one-time` drops out.
@@ -57,7 +60,7 @@ Surface, in order (skip what's absent):
 - **`check_category`** — a known subscription service filed under another category. Offer to recategorize it so it's counted.
 - **`billed_through.apple` / `.google`** — see "Apple bills" below.
 
-**The headline number for this section** is the yearly cost of `twice` plus anything they say they don't use. `total.yearly` is context ("you pay $1,140 a year in subscriptions"), not a leak.
+**The headline number for this section** is the yearly cost of `traps` and `twice`, plus anything they say they don't use. `total.yearly` is context ("you pay $1,140 a year in subscriptions"), not a leak.
 
 #### Apple bills
 
