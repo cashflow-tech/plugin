@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.4 (2026-12-05)
+## 0.6.5 (2026-12-05)
 
 - taxes: a scanned or photographed form gets its text with `files_write` update `transcription`, so it can be searched
 
