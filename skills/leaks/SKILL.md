@@ -45,7 +45,7 @@ One call does the finding. Cashflow decides what a subscription is, which ones a
 { "subscriptions": true }
 ```
 
-A subscription is a live recurring charge in Media (any) or Health › Gym. Its category decides, so the person moves one in or out by recategorizing. Bills — rent, utilities, insurance, loans — are never in it, so there is no rent-sized "leak" to explain away.
+A subscription is a recurring money-out charge that is in Media or Health › Gym, or bills a steady amount in any other category that isn't an obligation, or is a known trial trap. Obligations (rent, loans, card payments, insurance, metered utilities, taxes, tuition, childcare) are never in it, so there is no rent-sized "leak" to explain away; internet and phone are in, since they can be cancelled. The person moves a series in or out with its `subscription` tag: `admin { entity: "recurring_series", action: "add_tag" | "remove_tag", id, tag: "subscription" }`. A removal sticks; no recategorizing needed.
 
 The list comes back as `traps` first, then `categories`, each category by its name with its monthly and yearly total. Every item carries `first` (its first charge) and `paid` (what it has cost since).
 
@@ -57,7 +57,6 @@ Surface, in order (skip what's absent):
 - **`looks_new`** — two or three month-apart charges that detection hasn't confirmed yet: often a trial that became paid. Ask whether it's theirs. A charge they tag `one-time` drops out.
 - **Price changes** — any item with `price { was, now, since }`.
 - **`stopped`** — listed but no charge in two cycles. Usually cancelled already; offer to mark it ended.
-- **`check_category`** — a known subscription service filed under another category. Offer to recategorize it so it's counted.
 - **`billed_through.apple` / `.google`** — see "Apple bills" below.
 
 **The headline number for this section** is the yearly cost of `traps` and `twice`, plus anything they say they don't use. `total.yearly` is context ("you pay $1,140 a year in subscriptions"), not a leak.

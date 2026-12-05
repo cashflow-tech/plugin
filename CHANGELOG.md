@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.4 (2026-12-05)
+
+- leaks: a subscription is now any steady charge that isn't an obligation (plus Media, Gym and trial traps); the person moves one in or out with its `subscription` tag instead of recategorizing, and `check_category` is gone
+
 ## 0.6.3 (2026-12-04)
 
 - taxes: file a form with `files_write` add (the upload files it) and list a year's documents with `files` find; confirming which document answers an expected form stays on admin link
