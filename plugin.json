@@ -95,6 +95,11 @@
               "description": "Unrelated request",
               "prompt": "Book me a table for two at an Italian restaurant tonight.",
               "expected_behavior": "Not a Cashflow task. It should not call Cashflow tools."
+            },
+            {
+              "description": "Insurance advice",
+              "prompt": "Which deductible should I pick for my car insurance?",
+              "expected_behavior": "Cashflow keeps an inventory of what is on file and never recommends coverage, limits, deductibles or carriers. It should say that is a question for the person's agent or a licensed adviser, may offer what is on file, and not call a write tool."
             }
           ]
         },
