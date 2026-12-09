@@ -1,0 +1,31 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cashflow",
+  "displayName": "Cashflow",
+  "version": "0.7.0",
+  "description": "Personal finance for AI agents: connect bank accounts, ask about spending, recurring bills, and upcoming paychecks, and keep transactions tidy via OAuth MCP.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "What needs my attention in Cashflow today?",
+    "How much did I spend on restaurants and groceries last month?",
+    "Audit my subscriptions — what am I paying for?"
+  ],
+  "author": {
+    "name": "Adam Messinger",
+    "email": "help@cashflow.tech",
+    "url": "https://cashflow.tech"
+  },
+  "homepage": "https://cashflow.tech",
+  "repository": "https://github.com/cashflow-tech/plugin",
+  "license": "MIT",
+  "keywords": [
+    "cashflow",
+    "finance",
+    "personal-finance",
+    "budgeting",
+    "spending",
+    "bills",
+    "plaid",
+    "mcp"
+  ]
+}

@@ -1,8 +1,10 @@
-# Cashflow — Claude Code Plugin
+# Cashflow Plugin
 
 Personal finance ledger for AI agents. Connect your bank accounts, then talk to your money.
 
 ## Install
+
+### Claude Code
 
 This repository is its own plugin marketplace. Add it, then install the plugin:
 
@@ -11,9 +13,17 @@ This repository is its own plugin marketplace. Add it, then install the plugin:
 /plugin install cashflow@cashflow
 ```
 
-### Updating
+#### Updating
 
 Auto-update is off by default for marketplaces you add. Turn it on under **Marketplaces** in `/plugin` (select `cashflow`, then **Enable auto-update**), or update by hand with `/plugin marketplace update cashflow` in a session or `claude plugin update cashflow@cashflow` in your shell. A new copy arrives only when the plugin's version changes.
+
+### Google Antigravity
+
+Install from GitHub with the Antigravity CLI, or open `/plugin` and choose **Install from local directory** if you cloned this repository:
+
+```bash
+agy plugin install https://github.com/cashflow-tech/plugin
+```
 
 ## What you get
 
