@@ -26,7 +26,7 @@ files { "insurance": {} }
 
 If the answer is only a `note` that the files page isn't open for this household yet, say so and stop. Writes would be refused too.
 
-The answer has the inventory (`policies` with their `editions`, `assets`, `people`, `asked`) and what Cashflow computed from the charges: `premiums`, `ambiguous`, `premiums_with_no_policy`, `no_premium_seen`, `renewals`, `premium_changes` and `gaps`. Every row carries `version` (needed to change it), who last changed it and whether a person confirmed it.
+The answer has the inventory (`policies` with their `editions`, `assets`, `people`) and what Cashflow computed from the charges: `premiums`, `ambiguous`, `premiums_with_no_policy`, `no_premium_seen`, `renewals`, `premium_changes` and `gaps`. Every row carries `version` (needed to change it), who last changed it and whether a person confirmed it.
 
 ### 2. Find the declarations pages already filed
 
@@ -60,9 +60,9 @@ files_write { "items": [{ "insurance": { "upsert": { "edition": { "policy": "<po
 
 Everything you write shows as **unconfirmed** until the person confirms it on the files page (Files, Insurance). Phone numbers are confirmed one at a time there, on purpose. Tell the person that once, at the end.
 
-### 4. Ask only what the documents can't say
+### 4. Work from what is on file
 
-- **The completeness question**, once, while `asked` is false: "Do you have any policies paid through work, a mortgage escrow, a benefit or someone else?" Record the answer with `files_write { "items": [{ "insurance": { "upsert": { "answers": ["work", "escrow"] } } }] }` (`work`, `escrow`, `benefit`, `someone_else` or `nothing_else`). Don't ask it again once it's answered.
+- The inventory is drawn from the homes and cars on file, the charges Cashflow sees and the declarations pages filed. Don't ask whether the household has other policies. A charge no policy explains is in `premiums_with_no_policy`: list it as an unmatched payment, with its billing name, amount and dates.
 - **A charge two policies could pay** (`ambiguous`): ask which policy it pays. The person settles it on the files page by linking the charge. Don't guess one.
 - **Beneficiaries**: only as the household states them, with the date they last checked with the carrier. Never infer them.
 - Anything else a page leaves out: ask in one question, not a survey.
