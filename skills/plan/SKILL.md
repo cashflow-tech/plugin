@@ -1,0 +1,115 @@
+---
+name: plan
+description: Draft, shape, review, revise, or check the household's annual financial plan (`admin { entity: "plan" }` + `query { plan_status: true }`). Triggered by "make a plan", "annual plan", "budget for next year", "spending plan", "set spending limits", "how am I tracking against my plan", "revise my plan", "roll forward last year's plan", "monthly close", "can we afford", and `/plan`. Use whenever the user wants an annual spending and savings plan, wants to preview or update an existing plan, or asks how they are pacing this year.
+---
+
+# Annual Financial Plan
+
+Turn last year's actuals into one clear plan for the year — what's coming in, what big annual bills are already spoken for, one everyday spending base adjusted for seasonal shape, and guardrails on top categories — then check pace against it all year without tracking receipts category by category.
+
+## Why this works better than a spreadsheet budget
+
+Category-by-category monthly budgets break the month car insurance renews or a summer trip hits. Cashflow splits the year into three plain pieces:
+
+1. **Expected income** (salary, bonuses, side income).
+2. **Planned annual events** (property tax, annual insurance, quarterly estimated taxes, planned trips, home projects — each with a monthly set-aside so big bills don't sting).
+3. **One everyday base** for everything else, shaped by your household's actual seasonal spending curve, plus **spending limits** on your top 5 groups.
+
+Never draft a plan from a blank page. Always start from `propose`, review the draft together, preview changes with `dry_run: true`, and save only when the user confirms.
+
+## Arguments
+
+`$ARGUMENTS` can specify a year ("2027", "this year", "next year"), a goal ("aim for 25% savings rate", "trim spending 10%"), or a status check ("how am I pacing?", "monthly close").
+
+## Workflow
+
+### Step 1: Pick the right year and check what already exists
+
+Call `admin { "entity": "plan", "action": "list" }`.
+
+- **Explicit year in request:** use that year.
+- **No year specified (creating or drafting):**
+  - **January–September** and there is **no plan for the current year**: draft the **current year** (pass `year: <current year>` explicitly, since `propose` defaults to next year).
+  - **October–December**, or a current-year plan **already exists**: draft **next year** (`year: <current year + 1>`).
+- **Checking pace / revising an existing year:** jump to Step 4 (revisions) or Step 5 (`plan_status`).
+
+### Step 2: Draft from actuals with `propose`
+
+Never build a plan document by hand from scratch. Call:
+
+```json
+{ "entity": "plan", "action": "propose", "year": 2027 }
+```
+
+If a plan exists for `year - 1`, `propose` automatically rolls it forward without letting an in-progress Q4 salary or upcoming late-year event drop below last year's expectation, while re-estimating finished years and early-year completed events from actuals, shifting dates forward one year, dropping last year's year-specific `-YYYY` tag events, and flagging any newly detected recurring streams in `basis.unclaimed_new_series`. Pass `propose_options: { "from_scratch": true }` only if the user explicitly asks to rebuild from trailing actuals instead of carrying the prior plan.
+
+Read all four sections returned:
+1. **`preview.totals` & `preview.frameworks`:**
+   - The 3-number equation: `planned_income`, `planned_base` + `planned_events` = `planned_expenses`, `planned_net`, and `savings_rate_pct` compared against the default 20% savings anchor (`frameworks.savings_anchor`, or decumulation framing when living off investments).
+   - **`frameworks.annual_bills`:** each big irregular bill's annual estimate and exact `monthly_set_aside` (and `per_paycheck_set_aside` when a primary paycheck schedule exists).
+   - **`preview.seasonal.by_month`:** the 12-month projected cash spending curve.
+2. **`basis.coverage`:** when the household has 3–11 complete active months (`annualized: true`), tell the user what months backed the annualized base. When `reliability: "low"` (<3 complete active months), warn clearly that history is still thin so numbers were not annualized.
+3. **Things to confirm in `basis`:**
+   - `unlinked_insurance_renewals`: direct-billed non-monthly policies on file not yet seen in bank series — offer to include them as events.
+   - `candidate_tag_events`: tagged trailing spending (`japan-2026`, `kitchen-remodel`, etc.) — ask whether any recur or belong as upcoming events.
+   - `unmodeled_income_categories`: meaningful variable income (freelance, dividends, bonuses) not captured by steady paycheck detection.
+   - `unclaimed_new_series`: recurring paychecks or bills detected since last year's plan.
+   - `notes`: disclosure of any `one-time` / reimbursable amounts stripped, unbindable annual bills, or filtered minor interest.
+
+Present a concise, scannable draft first (don't dump raw JSON or party UUIDs — use `preview.resolved` names), then offer clear shaping choices:
+- **Hold the line** on last year's run rate (accept draft + limits as-is).
+- **Target a savings rate:** re-run with `propose_options: { "target_savings_rate_pct": 25 }` (or the user's target %).
+- **Adjust everyday base:** re-run with `propose_options: { "base_adjustment_pct": -10 }` (trim or add cushion).
+- **Lift quarterly bills into events:** re-run with `propose_options: { "include_quarterly_events": true }`.
+- **Add / edit known changes:** upcoming trips, tuition, home projects, expected raises/bonuses, or unlinked insurance renewals.
+
+### Step 3: Preview before saving (`dry_run: true`)
+
+Before saving ANY new plan or revision, run a dry run so both you and the user see exact numbers:
+
+```json
+{
+  "entity": "plan",
+  "action": "upsert",
+  "document": { ... },
+  "dry_run": true
+}
+```
+
+Inspect:
+- `warnings` (tag typos, category-tag vs transaction-tag mistakes, or overlapping event matchers).
+- `diff.structural` and `diff.actuals` (how every income item, event, and the everyday base moves `before` → `after` year-to-date actuals).
+- `moved_claims` (whether reordering or adding an event shifts posted transactions from another item or base).
+
+Ask the user to confirm before writing. When they confirm, call `upsert` without `dry_run`. On revisions (`rev > 1`), pass a plain `reason` capturing *why* the plan changed (for example, `"Added summer Italy trip and raised groceries limit"`).
+
+### Step 4: Revise a saved plan
+
+1. Read the current plan (`admin { "entity": "plan", "action": "get", "year": <year> }`) and its pace (`query { "plan_status": true, "year": <year> }`). Notice `get`'s output is already valid `upsert` input.
+2. Apply only the requested edits (keep existing items intact unless changing them).
+3. Always preview with `dry_run: true` first to verify `diff` and `moved_claims`, then save with `reason` after confirmation.
+4. Note: `admin { "entity": "plan", "action": "get", "year": <year>, "revision": "diff" }` shows how the year evolved from Revision 1 (`original`) to today alongside the dated reason trail.
+
+### Step 5: Check pace & monthly close (`plan_status`)
+
+When the user asks how they're tracking, whether a purchase fits the plan, or wants a monthly close:
+
+```json
+query { "plan_status": true, "year": <year> }
+```
+
+Report plainly:
+- **Everyday base pace:** `base.ytd_actual` vs `base.ytd_expected` (`base.pace_pct` — 100% is right on seasonal schedule, under 100% is under pace, over 100% is ahead of pace). Mention `view: "adjusted"` if temporary spikes were accrued across months with adjustments.
+- **Big events:** status (`upcoming`, `underway`, `done`), `est` vs `actual`, `over_pct` if over budget, and any `contested` flag (`n`, `amt`, `won_by`) when two tags claimed the same spend.
+- **Income:** `received`, `pending`, `past_due`, or `unmatched` items.
+- **Spending limits & exceptions:** any `over`/`under` guardrail and open `exceptions`.
+- **Year-end landing:** `forecast.projected` (`actuals_ytd` + remaining events + remaining seasonal base).
+
+Notice that `summary`, `summary { include: ["targets"] }`, and `digest` also report when a plan exists for the period's year (`plan: { year, rev, revised, pace_pct }`). Never tell a user they don't have a plan when `plan` is present — follow up with `plan_status` for the full picture.
+
+## Key rules
+
+- **Never save without user confirmation.** Preview edits with `dry_run: true` first, and always ask before calling `upsert` without `dry_run`.
+- **Never write plans from a blank page.** Start with `propose` (or `get` when revising).
+- **Use human names, never raw IDs.** Use `preview.resolved` labels in prose, keeping UUIDs/slugs strictly inside tool payloads.
+- **Describe without lecturing.** Show the trade-off in dollars and savings rate; let the household pick the priorities.
