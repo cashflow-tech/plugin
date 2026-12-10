@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 (2026-12-15)
+
+- plan: new. Draft, shape, preview, and check the household's annual financial plan (`admin { "entity": "plan", "action": "propose" }` + `upsert { "dry_run": true }` + `query { "plan_status": true }`): handles Jan–Sep current-year selection, 3–11 month partial-history annualization, in-progress Q4 roll-forward protection, 3-number preview with monthly and per-paycheck annual-bill set-asides, savings-rate and base shaping options, dry-run revision diffs (`diff` + `moved_claims`), and pace checks
+- burnrate, drift: add one-line bridges to `/plan` when turning recurring obligations or year-over-year drift into an annual spending plan
+
 ## 0.7.5 (2026-12-15)
 
 - recap, setup, drift: the server's `net` is now income − expenses in every report, and the all-accounts figure is `net_cash_flow` (replacing `change_in_cash` and the old cashflow `net`). recap and setup read what's left from `net` and keep `net_cash_flow` apart from the income comparison; drift reads `vs_prior.net.pct` (cashflow #4153)

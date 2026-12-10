@@ -39,6 +39,7 @@ Skills load automatically when your question matches, or explicitly via `/<skill
 | **tidy** | "tidy up", "categorize uncategorized", "clean up transactions" |
 | **leaks** | "where am I leaking money", "audit my subscriptions", "find hidden charges", "fees" |
 | **burnrate** | "burn rate", "recurring bills", "what do I pay for", "fixed costs" |
+| **plan** | "make a plan", "annual plan", "budget for next year", "how am I tracking against my plan", "revise my plan" |
 | **enveloping** | "envelope budgeting", "paycheck splitting", "separate bills from spending", "what's safe to spend" |
 | **drift** | "lifestyle inflation", "lifestyle creep", "am I drifting", "did the raise help", "am I getting ahead" |
 | **debt** | "pay off debt", "snowball vs avalanche", "when will I be debt free", "how much is my debt costing me" |
