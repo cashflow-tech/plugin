@@ -45,6 +45,7 @@ Seven tools connected to [cashflow.tech](https://cashflow.tech) via OAuth:
 | **cards** | "optimize credit cards", "card rewards", "which card should I use" |
 | **trips** | "tag travel", "organize trips", "trip tagging" |
 | **taxes** | "tax season", "what tax forms am I missing", "tax packet", "what does my accountant need" |
+| **insurance** | "what insurance do I have", "list my policies", "when does my car insurance renew", "did my premium go up" |
 | **benefits** | "am I missing any benefits", "do I qualify for SNAP", "money is tight" |
 | **setup** | First-time onboarding and account setup |
 
