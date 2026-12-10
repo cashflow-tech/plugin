@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 (2026-12-10)
+
+- antigravity: add `.antigravity-plugin/` manifest, `mcp_config.json`, and Marketplace README
+- leaks: tighten prose under 24 KB so Antigravity loads the full skill body without truncation
+
 ## 0.7.0 (2026-12-09)
 
 - insurance: new. The household's insurance inventory from one `files { insurance: {} }` read: policies with their declarations pages, the homes, cars and people each covers, the charges that pay each one, renewals, premium changes and loose ends. Builds it from declarations pages already filed (`files_write` `asset` and `insurance` upserts, amounts as printed, missing fields marked), asks the one completeness question once, and leaves confirming to the person on the files page. Never advice about coverage, limits, deductibles or carriers
