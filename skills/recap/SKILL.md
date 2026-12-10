@@ -24,6 +24,12 @@ A recap turns transactions into a story — what happened with the money, what c
 - "this year", "2025", "year in review" → yearly
 - Any explicit date range works too
 
+**Completed calendar month fast-path:** If the period is a calendar month that has already ended (for example `"last month"`, `"October 2026"`, or `"2026-10"`), call the one-shot close FIRST:
+```json
+{ "monthly_close": true, "month": "YYYY-MM" }
+```
+This returns audited actuals (booked + adjusted bridge, top movers, unusual charges), statement tie-outs & missing prior months, duplicate/trial-trap/price-increase/fee/reimbursement checks, annual plan variance (`planned_spike` vs `over_est`, guardrails, year-end outlook), 60-day cash forecast + lumpy bills + insurance/Vested Interest dates, and idle checking cash in one deterministic call — replacing Steps 2 and 4 below (still fetch Step 3 year-ago comparison when useful, and apply Steps 5–6). For an in-progress month, week, quarter, year, or custom date range, use Steps 2–4 below.
+
 ### 2. Fetch the period summary with prior-period compare
 ```json
 { "period": "<detected>", "compare": "prior_period", "include": ["ratios", "anomalies", "accounts"] }
