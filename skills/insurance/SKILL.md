@@ -26,7 +26,7 @@ files { "insurance": {} }
 
 If the answer is only a `note` that the files page isn't open for this household yet, say so and stop. Writes would be refused too.
 
-The answer has the inventory (`policies` with their `editions`, `assets`, `people`) and what Cashflow computed from the charges: `premiums`, `ambiguous`, `premiums_with_no_policy`, `no_premium_seen`, `renewals`, `premium_changes` and `gaps`. Every row carries `version` (needed to change it), who last changed it and whether a person confirmed it.
+The answer has the inventory (`policies` with their `editions`, `assets`, `people`) and what Cashflow computed from the charges: `premiums`, `ambiguous`, `premiums_with_no_policy`, `billed_to_group`, `no_premium_seen`, `renewals`, `premium_changes` and `gaps`. Every row carries `version` (needed to change it), who last changed it and whether a person confirmed it.
 
 ### 2. Find the declarations pages already filed
 
@@ -62,7 +62,7 @@ Everything you write shows as **unconfirmed** until the person confirms it on th
 
 ### 4. Work from what is on file
 
-- The inventory is drawn from the homes and cars on file, the charges Cashflow sees and the declarations pages filed. Don't ask whether the household has other policies. A charge no policy explains is in `premiums_with_no_policy`: list it as an unmatched payment, with its billing name, amount and dates.
+- The inventory is drawn from the homes and cars on file, the charges Cashflow sees and the declarations pages filed. Don't ask whether the household has other policies. A charge no policy explains is in `premiums_with_no_policy`: list it as an unmatched payment, with its billing name, amount and dates. A charge in `billed_to_group` was paid to a billing group's carrier but doesn't equal the group's installments: list it under that group, not as a missing policy, and don't split it across the policies yourself.
 - **A charge two policies could pay** (`ambiguous`): ask which policy it pays. The person settles it on the files page by linking the charge. Don't guess one.
 - **Beneficiaries**: only as the household states them, with the date they last checked with the carrier. Never infer them.
 - Anything else a page leaves out: ask in one question, not a survey.
