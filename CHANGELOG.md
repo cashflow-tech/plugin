@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3 (2026-12-11)
+
+- insurance: give each home and car a `tag`; charges carrying it (and premiums of a policy covering only that asset) make up its cost of ownership, `query` `filter.asset`, and a health check for home and car charges with no asset
+
 ## 0.7.2 (2026-12-11)
 
 - insurance: the files page no longer has a confirm step, so the skill no longer tells the person to confirm rows there; phones read back as plain strings

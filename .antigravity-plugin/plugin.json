@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "cashflow",
   "displayName": "Cashflow",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Personal finance for AI agents: connect bank accounts, ask about spending, recurring bills, and upcoming paychecks, and keep transactions tidy via OAuth MCP.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
