@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cashflow",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Keeps track of your day-to-day money: ask about spending, bills, and what is coming up, and keep transactions organized.",
   "author": {
     "name": "Adam Messinger",

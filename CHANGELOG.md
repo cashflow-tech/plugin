@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 (2026-12-11)
+
+- insurance: the files page no longer has a confirm step, so the skill no longer tells the person to confirm rows there; phones read back as plain strings
+
 ## 0.7.1 (2026-12-10)
 
 - antigravity: add `.antigravity-plugin/` manifest, `mcp_config.json`, and Marketplace README
