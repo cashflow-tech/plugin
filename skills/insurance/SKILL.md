@@ -26,7 +26,7 @@ files { "insurance": {} }
 
 If the answer is only a `note` that the files page isn't open for this household yet, say so and stop. Writes would be refused too.
 
-The answer has the inventory (`policies` with their `editions`, `assets`, `people`) and what Cashflow computed from the charges: `premiums`, `ambiguous`, `premiums_with_no_policy`, `billed_to_group`, `no_premium_seen`, `renewals`, `premium_changes` and `gaps`. Every row carries `version` (needed to change it), who last changed it and whether a person confirmed it.
+The answer has the inventory (`policies` with their `editions`, `assets`, `people`) and what Cashflow computed from the charges: `premiums`, `ambiguous`, `premiums_with_no_policy`, `billed_to_group`, `no_premium_seen`, `renewals`, `premium_changes` and `gaps`. Every row carries `version` (needed to change it), and who last changed it and when.
 
 ### 2. Find the declarations pages already filed
 
@@ -58,7 +58,7 @@ files_write { "items": [{ "insurance": { "upsert": { "edition": { "policy": "<po
 - To change a row that exists, send its `id` and `version`. A `conflict` means it changed since you read it: read again. A write that changes nothing answers `unchanged`.
 - **Never put secrets in a field**: no full card or account numbers, logins or SSNs. They're refused.
 
-Everything you write shows as **unconfirmed** until the person confirms it on the files page (Files, Insurance). Phone numbers are confirmed one at a time there, on purpose. Tell the person that once, at the end.
+What you write shows on the files page (Files, Insurance) right away, with nothing for the person to confirm. A family may call the claims number you store, so check each phone number against the printed page before you write it.
 
 ### 4. Work from what is on file
 
@@ -85,4 +85,3 @@ Present loose ends as **facts about what is on file**, not as advice. "No policy
 - **Facts from their documents and their words.** Copy what's printed; mark what's missing; never fill in a typical value.
 - **VIN: last 6 only.** Never store or repeat a whole VIN, a full account number or an SSN.
 - **No claims, quotes or contacting anyone.** Cashflow doesn't file claims, compare quotes, log in to a carrier or call an agent.
-- **The person confirms.** Agent-written rows stay unconfirmed until the person confirms them on the files page.
