@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 (2026-12-12)
+
+- plan: new. Draft, shape, preview, and check the household's annual financial plan (`admin { "entity": "plan", "action": "propose" }` + `upsert { "dry_run": true }` + `query { "plan_status": true }`): handles Jan–Sep current-year selection, 3–11 month partial-history annualization, in-progress Q4 roll-forward protection, 3-number preview with monthly and per-paycheck annual-bill set-asides, savings-rate and base shaping options, dry-run revision diffs (`diff` + `moved_claims`), and pace checks
+- burnrate, drift: add one-line bridges to `/plan` when turning recurring obligations or year-over-year drift into an annual spending plan
+
 ## 0.7.3 (2026-12-11)
 
 - insurance: give each home and car a `tag`; charges carrying it (and premiums of a policy covering only that asset) make up its cost of ownership, `query` `filter.asset`, and a health check for home and car charges with no asset
