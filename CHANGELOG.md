@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.4 (2026-12-15)
+
+- recap, drift, debt: stop sending `include: ["ratios"]` / `["anomalies"]`, which the server rejects; read the savings rate from `sources_uses.ratios.savings_rate` (always returned by summary) and treat a missing rate as the low-income signal (cashflow #4104)
+
 ## 0.7.3 (2026-12-11)
 
 - insurance: give each home and car a `tag`; charges carrying it (and premiums of a policy covering only that asset) make up its cost of ownership, `query` `filter.asset`, and a health check for home and car charges with no asset

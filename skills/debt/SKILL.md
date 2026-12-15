@@ -55,7 +55,7 @@ Issue these in one tool-use turn:
 - `query { "include": ["accounts"] }` — find `credit_card` and `loan` accounts and their balances
 - `query { "recurring": true }` — recurring outflows; many will be debt payments
 - `query { "by": ["party"], "type": "expense", "period": "trailing_12m", "search": "INTEREST CHARGE" }` — interest hits per lender. **Description search is the primary path here.** The `Interest Charges` category is often empty in production data even when interest is being paid.
-- `query { "period": "trailing_12m", "type": "pnl", "include": ["ratios"] }` — surplus signal for Step 5. Use `trailing_12m` (not `trailing_3m`, which often collapses to a partial current month). `type: "pnl"` excludes transfers and investment flows so the income figure isn't polluted by Schwab/Fidelity transfers for users with brokerage activity.
+- `query { "period": "trailing_12m", "type": "pnl" }` — surplus signal for Step 5 (income − expenses; `sources_uses.ratios.savings_rate` comes back without any `include`). Use `trailing_12m` (not `trailing_3m`, which often collapses to a partial current month). `type: "pnl"` excludes transfers and investment flows so the income figure isn't polluted by Schwab/Fidelity transfers for users with brokerage activity.
 
 If the description-search returns nothing, also try `"FINANCE CHARGE"` and `"PURCHASE INTEREST"` (some lenders use different wording), then fall back to `query { "by": ["party"], "type": "expense", "period": "trailing_12m", "category": "Interest Charges" }`. If everything's empty, accept that interest isn't measurable for this user and say so in the headline.
 
