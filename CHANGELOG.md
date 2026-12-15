@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.5 (2026-12-15)
+
+- recap, setup, drift: the server's `net` is now income − expenses in every report, and the all-accounts figure is `net_cash_flow` (replacing `change_in_cash` and the old cashflow `net`). recap and setup read what's left from `net` and keep `net_cash_flow` apart from the income comparison; drift reads `vs_prior.net.pct` (cashflow #4153)
+
 ## 0.7.4 (2026-12-15)
 
 - recap, drift, debt: stop sending `include: ["ratios"]` / `["anomalies"]`, which the server rejects; read the savings rate from `sources_uses.ratios.savings_rate` (always returned by summary) and treat a missing rate as the low-income signal (cashflow #4104)
