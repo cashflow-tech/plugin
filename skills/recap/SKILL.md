@@ -32,15 +32,15 @@ This returns audited actuals (booked + adjusted bridge, top movers, unusual char
 
 ### 2. Fetch the period summary with prior-period compare
 ```json
-{ "period": "<detected>", "compare": "prior_period", "include": ["ratios", "anomalies", "accounts"] }
+{ "period": "<detected>", "compare": "prior_period", "include": ["accounts"] }
 ```
-(Use `start`/`end` for explicit date ranges.) The `accounts` include returns balances and the cash forecast — both load-bearing later.
+(Use `start`/`end` for explicit date ranges.) Summary always returns `anomalies` and `sources_uses` (with `sources_uses.ratios.savings_rate`); don't ask for them in `include`, which accepts only stats, warnings, accounts, transfers, investments, financing, fi, targets, marks, performance, documents and csv, and rejects anything else. The `accounts` include returns balances and the cash forecast — both load-bearing later.
 
 ### 3. Fetch the year-ago summary, then decide if it's usable
 ```json
-{ "start": "<same_period_last_year>", "end": "<same_period_last_year_end>", "include": ["ratios"] }
+{ "start": "<same_period_last_year>", "end": "<same_period_last_year_end>" }
 ```
-If the response returns `allZeroTotals`, or income+expenses < ~$50, or `ratios.caution` flags low income — there's no year-ago data to compare against. Drop the year-ago section entirely. Don't fabricate a sentence around empty data.
+If the response returns `allZeroTotals`, or income+expenses < ~$50, or `sources_uses.ratios.savings_rate` is missing (no positive income to divide by) — there's no year-ago data to compare against. Drop the year-ago section entirely. Don't fabricate a sentence around empty data.
 
 ### 4. Fetch recurring bills + forecast
 ```json
@@ -72,7 +72,7 @@ Lead with the answer. Tables for numbers, prose for context. Skip categories wit
 - **Borrowing churn.** "Cash Advance" lives in the Financing group, which is excluded from the `expenses` headline. With 5+ cash-advance transactions in the period, sum gross advances + fees and surface as its own line. Otherwise the headline number hides the user's biggest drain.
 
 **Suppress:**
-- Percent ratios (savings_rate, food_pct, discretionary_pct, etc.) whenever `ratios.caution` is set. The numbers are wrong. Use underlying dollar amounts.
+- Percent ratios (savings_rate, food_pct, discretionary_pct, etc.) whenever income is tiny or `sources_uses.ratios.savings_rate` is missing. The numbers are wrong. Use underlying dollar amounts.
 - "Historical data still syncing" warnings when the recap period ended more than a week ago — the warning isn't time-bounded and is almost always stale for closed prior months.
 
 (Voice, runway framing, EWA-as-annual-cost, gambling pattern + NCPG referral, and predatory-product APR math all live in the system prompt — don't restate them here.)

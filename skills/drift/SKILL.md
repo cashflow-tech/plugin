@@ -35,10 +35,10 @@ Default to trailing-12 vs prior-12. Same-period-last-year is the canonical compa
 ### Step 1: Pull totals with year-over-year compare
 
 ```json
-{ "period": "trailing_12m", "compare": "prior_year", "include": ["ratios"] }
+{ "period": "trailing_12m", "compare": "prior_year" }
 ```
 
-This returns income, expenses, net, and a `vs_prior: {abs, pct}` block on each. Also returns `ratios.savings_rate` for the trailing-12 window.
+This returns income, expenses, net, and a `vs_prior: {abs, pct}` block on each. Also returns `sources_uses.ratios.savings_rate` for the trailing-12 window (always on; don't pass `include: ["ratios"]`, which the server rejects).
 
 Bow out if any of these hold:
 
@@ -72,7 +72,7 @@ Before going further, scan the response for two data-shape problems that make dr
 The headline depends on the shape:
 
 - **Income dropped >10%** — drift isn't the right frame. Acknowledge: "Income is down X% from last year. Let's talk runway, not drift." Suggest `recap` or `burnrate`. Stop here.
-- **Drift gap < −3 pp** — the user moved the other way *on the gap*. Before declaring this a win, check `ratios.savings_rate` and `net.vs_prior.pct`. If savings rate is still negative, or net dropped year over year, the negative gap is misleading — they're moving slower toward the cliff but still moving toward it. Lead with the savings-rate problem first, *then* show the picture and call out where the apparent gain came from. Often one big change: paid off a car, downsized housing, sold a business, one-time event ended.
+- **Drift gap < −3 pp** — the user moved the other way *on the gap*. Before declaring this a win, check `sources_uses.ratios.savings_rate` and `net.vs_prior.pct`. If savings rate is still negative, or net dropped year over year, the negative gap is misleading — they're moving slower toward the cliff but still moving toward it. Lead with the savings-rate problem first, *then* show the picture and call out where the apparent gain came from. Often one big change: paid off a car, downsized housing, sold a business, one-time event ended.
 - **|drift gap| ≤ 3 pp** — pacing. Say so plainly. "You're keeping up with income." Then show the categories that moved most regardless, in case anything is surprising.
 - **Drift gap > +3 pp** — the headline drift case. Lead with the number: "Expenses up X%. Income up Y%. Gap: Z percentage points."
 
@@ -100,7 +100,7 @@ Two patterns to watch:
 
 ### Step 8: Check the savings-rate signal (if relevant)
 
-If the user got a raise (income up materially) but `ratios.savings_rate` is roughly flat or down vs prior periods, name it. This is the system prompt's exact language: *"income rose and savings rate didn't."* The drift gap captures it indirectly; the savings rate states it directly.
+If the user got a raise (income up materially) but `sources_uses.ratios.savings_rate` is roughly flat or down vs prior periods, name it. This is the system prompt's exact language: *"income rose and savings rate didn't."* The drift gap captures it indirectly; the savings rate states it directly.
 
 ### Step 9: Cash-heavy household caveat
 
