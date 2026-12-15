@@ -60,7 +60,7 @@ Look for shapes that mean the headline is wrong:
 Lead with the answer. Tables for numbers, prose for context. Skip categories with trivial amounts.
 
 **Always cover:**
-- **Headline:** money in, money out, what's left. Dollars, not just percent. "What's left" is `income − expenses`, computed from the summary's own `income` and `expenses` — never `net`. `net` is the change in cash: it also counts transfers, investments and financing, so it can be far from income − spending. If you show it, label it as the change in cash after transfers, and never say "spent more than came in" about it.
+- **Headline:** money in, money out, what's left. Dollars, not just percent. "What's left" is the summary's `net`, which is `income − expenses`. Don't use `net_cash_flow` for it: that is money in minus money out across all accounts, so it also counts transfers, investments and financing and can be far from income − spending. If you show it, say what it is ("across all your accounts, after moves to savings and investments"), and never say "spent more than came in" about it.
 - **Counts match the list.** Any "N cards" / "N new subscriptions" in the text is the number of items you actually list or the rows in the response — count them, don't estimate.
 - **vs. prior period:** dollar AND percent change — but **suppress the percent** when `|vs_prior.pct| > ~1000%` or the prior period was tiny/partial. The math is meaningless. Describe qualitatively instead ("March had a one-off $50K deposit; April returned to baseline").
 - **vs. last year:** only if step 3 produced usable data. Otherwise skip silently.
