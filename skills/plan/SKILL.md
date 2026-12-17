@@ -90,12 +90,14 @@ Ask the user to confirm before writing. When they confirm, call `upsert` without
 3. Always preview with `dry_run: true` first to verify `diff` and `moved_claims`, then save with `reason` after confirmation.
 4. Note: `admin { "entity": "plan", "action": "get", "year": <year>, "revision": "diff" }` shows how the year evolved from Revision 1 (`original`) to today alongside the dated reason trail.
 
-### Step 5: Check pace & monthly close (`plan_status`)
+### Step 5: Check pace (`plan_status`)
 
-When the user asks how they're tracking, whether a purchase fits the plan, or wants a monthly close:
+When the user asks how they're tracking or whether a purchase fits the plan:
+
+Call `query`:
 
 ```json
-query { "plan_status": true, "year": <year> }
+{ "plan_status": true, "year": 2027 }
 ```
 
 Report plainly:
@@ -105,7 +107,7 @@ Report plainly:
 - **Spending limits & exceptions:** any `over`/`under` guardrail and open `exceptions`.
 - **Year-end landing:** `forecast.projected` (`actuals_ytd` + remaining events + remaining seasonal base).
 
-Notice that `summary`, `summary { include: ["targets"] }`, and `digest` also report when a plan exists for the period's year (`plan: { year, rev, revised, pace_pct }`). Never tell a user they don't have a plan when `plan` is present — follow up with `plan_status` for the full picture.
+Notice that `query` summary and `digest` also report when a plan exists for the period's year (`plan: { year, revised, pace_pct?, see: "plan_status" }`), and `include: ["targets"]` sets `targets.plan_year`. Never tell a user they don't have a plan when `plan` is present — follow up with `plan_status` for the full picture.
 
 ## Key rules
 

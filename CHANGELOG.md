@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 (2026-12-15)
+## 0.8.0 (2026-12-17)
 
 - plan: new. Draft, shape, preview, and check the household's annual financial plan (`admin { "entity": "plan", "action": "propose" }` + `upsert { "dry_run": true }` + `query { "plan_status": true }`): handles Jan–Sep current-year selection, 3–11 month partial-history annualization, in-progress Q4 roll-forward protection, 3-number preview with monthly and per-paycheck annual-bill set-asides, savings-rate and base shaping options, dry-run revision diffs (`diff` + `moved_claims`), and pace checks
 - burnrate, drift: add one-line bridges to `/plan` when turning recurring obligations or year-over-year drift into an annual spending plan
