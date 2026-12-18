@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Draft, shape, review, revise, or check the household's annual financial plan (`admin { entity: "plan" }` + `query { plan_status: true }`). Triggered by "make a plan", "annual plan", "budget for next year", "spending plan", "set spending limits", "how am I tracking against my plan", "revise my plan", "roll forward last year's plan", "can we afford", and `/plan`. Use whenever the user wants an annual spending and savings plan, wants to preview or update an existing plan, or asks how they are pacing this year.
+description: Draft, shape, review, revise, or check the household's annual financial plan. Triggered by "make a plan", "annual plan", "budget for next year", "spending plan", "set spending limits", "how am I tracking against my plan", "revise my plan", "roll forward last year's plan", "can we afford", and `/plan`. Use whenever the user wants an annual spending and savings plan, wants to preview or update an existing plan, or asks how they are pacing this year.
 ---
 
 # Annual Financial Plan
