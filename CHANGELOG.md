@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2 (2026-12-19)
+
+- setup: remove retired `set_is_transfer` from transfer rule examples
+- taxes: confirm and unlink expected tax forms with `files_write` `update` (`add_links.tax_forms` / `remove_links.tax_forms`), matching cashflow `#4461` (with a stale-cache fallback note for older connectors)
+- debt: ensure the skill uses only the default MCP tools (`query`) without allowlisted `investments` tools
+
 ## 0.8.1 (2026-12-17)
 
 - plan: remove inline colons from SKILL.md frontmatter description so `ant apply` parses the YAML cleanly

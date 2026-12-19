@@ -122,8 +122,7 @@ Two layers:
 admin { "entity": "rule", "action": "preview",
   "description_pattern": "TRANSFER FROM <LASTNAME>",
   "set_party_name": "Transfer from <FirstName>",
-  "set_category_name": "Other Transfer",
-  "set_is_transfer": true }
+  "set_category_name": "Other Transfer" }
 ```
 
 Both directions for each person — typically 4 rules for a two-person household.
@@ -149,7 +148,7 @@ Often nothing to do. Plaid usually handles checking → savings and credit card 
 
 ### Hygiene
 
-- **Transfer rules** must set both `set_is_transfer: true` AND `set_category_name: "Other Transfer"`. Without a category the transaction reads as uncategorized after the rule fires.
+- **Transfer rules** set `set_category_name: "Other Transfer"` (or `"Credit Card Payment"` for card payments) so the transaction classifies under Transfers.
 - **Party-consolidation rules** (different descriptions → one party) usually want `set_party_name` only, no category change. Let the existing category stand unless it's clearly wrong.
 - **Category rules** with no party change are fine; just `description_pattern` + `set_category_name`.
 
