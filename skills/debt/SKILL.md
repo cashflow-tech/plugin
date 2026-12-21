@@ -84,7 +84,7 @@ When you pivot, be plain about what you saw and what conversation would help ins
 
 Combine the signals into one row per debt:
 
-Order of trust for each term: a recorded liability (`investments`), then terms saved in an account note, then what the user tells you now, then inference from transactions. Inferred terms are estimates; say so.
+Order of trust for each term: what the user tells you now (then save it over the old value), then a recorded liability (`investments`), then terms saved in an account note, then inference from transactions. Inferred terms are estimates; say so.
 
 | Lender | Type | Balance | Min payment | Monthly interest | APR | Source |
 |---|---|---|---|---|---|---|
