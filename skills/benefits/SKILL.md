@@ -59,22 +59,24 @@ Be conversational. **Bad:** "Question 1: household size?" **Good:** "To figure o
 
 For each program, calculate likely eligibility from income, household size, and the answers above. The Federal Poverty Level (FPL) table is the foundation:
 
-### 2026 Federal Poverty Level (annual income)
+### Federal Poverty Level (annual income)
+
+These are the **2026 HHS poverty guidelines** for the 48 contiguous states and DC ([Federal Register, January 15, 2026](https://www.federalregister.gov/documents/2026/01/15/2026-00755/annual-update-of-the-hhs-poverty-guidelines)). Alaska and Hawaii have higher guidelines in the same notice. HHS publishes a new set each January: if today is past January 2027, check [aspe.hhs.gov/poverty-guidelines](https://aspe.hhs.gov/poverty-guidelines) for the current year and tell the user which year you used. The multiples below are 100% × the percentage, rounded.
 
 | Household size | 100% FPL | 138% FPL (Medicaid) | 150% FPL (EITC w/o kids guideline) | 185% FPL (WIC) | 200% FPL (most CAA programs) |
 |---|---|---|---|---|---|
-| 1 | $15,650 | $21,597 | $23,475 | $28,953 | $31,300 |
-| 2 | $21,150 | $29,187 | $31,725 | $39,128 | $42,300 |
-| 3 | $26,650 | $36,777 | $39,975 | $49,303 | $53,300 |
-| 4 | $32,150 | $44,367 | $48,225 | $59,478 | $64,300 |
-| 5 | $37,650 | $51,957 | $56,475 | $69,653 | $75,300 |
-| 6 | $43,150 | $59,547 | $64,725 | $79,828 | $86,300 |
-| 7 | $48,650 | $67,137 | $72,975 | $90,003 | $97,300 |
-| 8 | $54,150 | $74,727 | $81,225 | $100,178 | $108,300 |
+| 1 | $15,960 | $22,025 | $23,940 | $29,526 | $31,920 |
+| 2 | $21,640 | $29,863 | $32,460 | $40,034 | $43,280 |
+| 3 | $27,320 | $37,702 | $40,980 | $50,542 | $54,640 |
+| 4 | $33,000 | $45,540 | $49,500 | $61,050 | $66,000 |
+| 5 | $38,680 | $53,378 | $58,020 | $71,558 | $77,360 |
+| 6 | $44,360 | $61,217 | $66,540 | $82,066 | $88,720 |
+| 7 | $50,040 | $69,055 | $75,060 | $92,574 | $100,080 |
+| 8 | $55,720 | $76,894 | $83,580 | $103,082 | $111,440 |
 
-For each additional person beyond 8, add $5,500.
+For each additional person beyond 8, add $5,680 (at 100%).
 
-Compute the **FPL ratio**: annual income ÷ (100% FPL for household size). E.g. a single adult earning $20,000 has an FPL ratio of $20,000/$15,650 = **128% FPL**.
+Compute the **FPL ratio**: annual income ÷ (100% FPL for household size). E.g. a single adult earning $20,000 has an FPL ratio of $20,000/$15,960 = **125% FPL**.
 
 ### Per-program eligibility rules
 

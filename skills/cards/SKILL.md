@@ -29,16 +29,19 @@ If interest charges are zero, proceed to Step 1.
 
 ### Step 1: Discover the user's cards
 
-Fetch accounts to find credit cards:
+Fetch accounts to find credit cards, and the account notes where confirmed rewards are saved:
 ```json
 query { "include": ["accounts"] }
+admin { "entity": "account", "action": "list" }
 ```
 
-Filter to accounts with type `credit_card`. Present the list and ask the user to confirm the rewards structure for each card. To reduce back-and-forth, suggest the likely rewards structure based on the card name using the reference table below — the user just needs to confirm or correct.
+Filter to accounts with type `credit_card`. If a card's `note` has a `Card rewards` line from an earlier session, use it and just ask whether anything changed. Otherwise present the list and ask the user to confirm the rewards structure for each card. To reduce back-and-forth, suggest the likely rewards structure based on the card name using the reference table below — the user just needs to confirm or correct.
 
 If a card name doesn't match anything in the reference table, ask the user directly: "What rewards does [card name] earn? (e.g., 2% on everything, 3x on dining)"
 
 Record each card's rewards as a simple map: `{ category: multiplier }` with a `default` entry for uncategorized spend.
+
+**Save what the user confirms**, so no later session has to ask again. A card's rewards are a fact about that account: `admin { "entity": "account", "action": "set_note", "id": <account id>, "note": <text> }`. `set_note` replaces the whole note, so keep any other text already there and replace only the rewards line: `Card rewards (user, YYYY-MM-DD): dining 3x, travel 3x, other 1x; points: Chase Ultimate Rewards; annual fee $95`. Add `point value 1.5¢` only if the user gives their own.
 
 **Household note:** If multiple checking/debit accounts appear (e.g., different family members), note which ones have significant spend. These are candidates for authorized user cards later.
 
@@ -94,7 +97,7 @@ For each spending category:
 4. Find the best card in the user's wallet for this tier
 5. Calculate the annual difference
 
-**Point valuation** — when comparing points across ecosystems, use these conservative estimates:
+**Point valuation** — what a point is worth is an opinion, not a fact: it depends on how the user redeems, and published valuations differ. Unless the user has their own value (saved on the card's note), use these conservative estimates and say they're estimates:
 - Chase Ultimate Rewards: 1.7 cents per point
 - Amex Membership Rewards: 1.5 cents per point
 - Capital One Miles: 1.4 cents per point
@@ -145,7 +148,7 @@ Only include tiers where the user has meaningful spend (>$500/year).
 
 ## Common card rewards reference
 
-Use this to suggest reward structures when the user confirms their cards. These are approximate — always let the user correct.
+Use this to suggest reward structures when the user confirms their cards. These are approximate and issuers change them, so the table may be out of date. Always let the user correct it, and save what they confirm (Step 1).
 
 **Chase**
 - Sapphire Reserve: 3x dining, 3x travel, 1x other

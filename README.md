@@ -29,7 +29,7 @@ agy plugin install https://github.com/cashflow-tech/plugin
 
 ### MCP Tools
 
-Seven tools connected to [cashflow.tech](https://cashflow.tech) via OAuth:
+Seven tools connected to [cashflow.tech](https://cashflow.tech) via OAuth, plus two preview tools for some accounts:
 
 | Tool | Purpose |
 |------|---------|
@@ -40,6 +40,8 @@ Seven tools connected to [cashflow.tech](https://cashflow.tech) via OAuth:
 | **files_write** | Upload and file documents, edit their details and links, delete, load a statement or a CSV/OFX bank export into the ledger, undo an import |
 | **paycheck_plan** | Your next few paychecks: the bills each covers before the next lands, what to set aside for less frequent bills, what's left, and whether checking + savings cover what's due. An interactive card where the client can show one, JSON otherwise |
 | **accounts** | Card of your connected banks with sync status and Sync / Reconnect / Disconnect / Connect buttons |
+| **investments** (preview) | Balance sheet, holdings, performance, homes and cars, and debts with a snowball vs avalanche payoff comparison. Listed only for accounts in the Investments preview |
+| **investments_write** (preview) | Record debts, homes and cars, and investment details. Same preview |
 
 ### Skills
 
@@ -58,7 +60,23 @@ Seven tools connected to [cashflow.tech](https://cashflow.tech) via OAuth:
 | **taxes** | "tax season", "what tax forms am I missing", "tax packet", "what does my accountant need" |
 | **insurance** | "what insurance do I have", "list my policies", "when does my car insurance renew", "did my premium go up" |
 | **benefits** | "am I missing any benefits", "do I qualify for SNAP", "money is tight" |
+| **frameworks** | "what would Ramsey say", "50/30/20", "conscious spending plan", "what's my FI number", "which baby step am I on" |
 | **setup** | First-time onboarding and account setup |
+
+## Tool and plugin boundary
+
+Cashflow's MCP tools ([adam-messinger/cashflow](https://github.com/adam-messinger/cashflow)) compute and remember. This plugin's skills interpret and advise. The tool side is held to Cashflow's charter in its [`docs/DESIGN.md`](https://github.com/adam-messinger/cashflow/blob/main/docs/DESIGN.md): facts, transparent arithmetic and no silent targets, rates or thresholds, and as an honest score keeper it favors no provider. Skills may hold opinions (which card to get, which framework fits), as long as they are labeled as opinions. These principles decide which side a piece of logic belongs on:
+
+1. **Facts and arithmetic go in the tool. Judgment goes in the plugin.** Test: would two reasonable advisors get the same answer? If yes, it is a tool feature. Balances, categorized transactions, recurring bills, projected cash on a date, payoff schedules and contribution limits are facts. "Is this too much on dining," "pay down debt or invest" and "is my emergency fund big enough" are judgment.
+2. **The tool has no opinions. Frameworks are lenses in the plugin.** Ramsey's baby steps, the Bogleheads flowchart, FIRE, 50/30/20 and Ramit Sethi's Conscious Spending Plan are named lenses. They all read the same neutral data, and the tool exposes the inputs each one needs (debt APRs, essential spend, savings-rate components) without encoding any of their rules.
+3. **Every normative threshold is an input, and every answer says where it came from.** "How much is enough" or "too much" is passed in by the caller or saved by the household. The response echoes the value and its source. A missing setting means "not set," never a built-in default.
+4. **Detection thresholds are different from normative ones.** "Is this charge statistically unusual?" (a price step, an outlier, a feed silent for days) may have a tool default, because it describes the data, not the person. It should still be echoed and overridable. "Is this a problem?" never has a tool default.
+5. **Classification is the household's call. Once made, it is a fact the tool stores.** The plugin may suggest a category, an essential/discretionary tag or a rule. The tool stores it, applies it the same way every time, and records whether it is a seeded default or a household choice.
+6. **State lives in the tool.** Anything the household tells an agent once belongs in the tool: a debt's APR, a card's rewards, a goal, an adopted plan, the lens they prefer. A skill that recomputes from scratch each session because nothing was saved is a bug. Where Cashflow has no place for a fact yet, skills save it in an account note and the gap goes on the tool's list.
+7. **The plugin never recomputes what the tool returns.** When a skill keeps doing the same arithmetic over tool output (annualizing, converting frequencies, inferring an APR, simulating a payoff), that is a tool feature request. Plugin math stays small and one-off: a ratio or a difference of two returned figures, for framing.
+8. **Dated reference facts go in the tool, with an as-of date and a source.** Poverty guidelines, contribution limits and form thresholds change every year. They are facts, not advice, and belong in one place rather than copied into skill prose (as `tax_documents` already does for 1099 thresholds).
+9. **Neutral skills state facts. Verdicts appear only inside a lens the household picked.** A neutral skill says "fixed costs are 58% of take-home." Only the Conscious Spending Plan lens (`frameworks` skill) says "that's inside Sethi's 50–60% range."
+10. **Guru test.** If switching from one framework to another would mean changing or deleting something, it belongs in the plugin, inside that framework's lens.
 
 ## How it works
 

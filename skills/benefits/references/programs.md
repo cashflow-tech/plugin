@@ -50,6 +50,8 @@ These are AVERAGES — actual benefit depends on net income; very-low-income hou
 
 **What it is.** A refundable tax credit that effectively boosts the income of low/moderate-income working households. Maximum credit (TY 2025): ~$8,000 for a family with 3+ kids; ~$632 for childless workers.
 
+**Dated figures.** The limits below are for TY 2025 (filed in 2026). For TY 2026 (filed in 2027) the IRS raised the maximum credit with 3+ children to $8,231 ([IRS, TY 2026 inflation adjustments](https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill); [Rev. Proc. 2025-32](https://www.eitc.irs.gov/pub/irs-drop/rp-25-32.pdf)), and the other limits rose too. Say which tax year a figure is for, and send the user to the IRS EITC tables for the year they're filing.
+
 **Eligibility (TY 2025 income limits, single filer):**
 | Children | Max AGI | Max credit |
 |---|---|---|

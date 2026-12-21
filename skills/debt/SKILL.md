@@ -35,6 +35,10 @@ Cashflow sees transactions and account balances when Plaid is connected. It does
 
 Treat this as a conversation. Inventory what the data shows first, confirm and fill gaps with the user, then simulate. A wrong APR on a focus debt makes the avalanche plan wrong; better to ask.
 
+**What the user tells you is saved in Cashflow, not re-asked.** A balance, APR or minimum the user gives you is a fact about their debt. Save it (Step 3) so the next session, and every other skill, reads the same terms. Read saved terms back before inferring anything.
+
+**Let Cashflow do the math when it can.** Some households have the `investments` and `investments_write` tools (a preview; most clients don't list them). When `investments` is in your tool list, its `liabilities` read is the debt ledger and runs the baseline, snowball and avalanche payoff itself. Use it instead of simulating by hand. Without it, the workflow below falls back to `query` and account notes, and you simulate.
+
 ## Arguments
 
 `$ARGUMENTS` is freeform. Common shapes:
@@ -52,6 +56,8 @@ Treat this as a conversation. Inventory what the data shows first, confirm and f
 
 Issue these in one tool-use turn:
 
+- `investments { "liabilities": {} }` — **only when the `investments` tool is listed.** Recorded debts with balance, APR, minimum and payment day, plus per-currency totals and the payoff comparison under `by_ccy`. This is the primary inventory when present.
+- `admin { "entity": "account", "action": "list" }` — account notes carry debt terms saved in earlier sessions (see Step 3). Read the `note` on each `credit_card` and `loan` account.
 - `query { "include": ["accounts"] }` — find `credit_card` and `loan` accounts and their balances
 - `query { "recurring": true }` — recurring outflows; many will be debt payments
 - `query { "by": ["party"], "type": "expense", "period": "trailing_12m", "search": "INTEREST CHARGE" }` — interest hits per lender. **Description search is the primary path here.** The `Interest Charges` category is often empty in production data even when interest is being paid.
@@ -78,19 +84,27 @@ When you pivot, be plain about what you saw and what conversation would help ins
 
 Combine the signals into one row per debt:
 
+Order of trust for each term: what the user tells you now (then save it over the old value), then a recorded liability (`investments`), then terms saved in an account note, then inference from transactions. Inferred terms are estimates; say so.
+
 | Lender | Type | Balance | Min payment | Monthly interest | APR | Source |
 |---|---|---|---|---|---|---|
 | (e.g., Capital One) | credit card | $2,140 | $45 | $52/mo | 28.9% (inferred) | Plaid |
 | (e.g., Discover) | credit card | $4,820 | $98 | $115/mo | 28.6% (inferred) | Plaid |
 | (e.g., Sallie Mae) | student loan | unknown | $310 | unknown | unknown | recurring outflow only |
 
-For `Source`, distinguish "Plaid" (connected, balance + interest visible), "recurring only" (we see the payment but not the account), and "user-provided" (filled in by hand).
+For `Source`, distinguish "Plaid" (connected, balance + interest visible), "recurring only" (we see the payment but not the account), "saved" (recorded liability or account note from an earlier session), and "user-provided" (filled in by hand just now).
 
 Show the inventory to the user before simulating. Ask for any unknown balances and APRs that matter — start with the largest debts. A 5-minute conversation here is worth more than a more elaborate report. If the user doesn't know an APR off the top of their head, suggest checking the most recent statement; rough estimates are fine.
 
 Drop Plaid-connected accounts at zero balance. Don't include them in the report.
 
-**APR inference**: prefer the most-recent-month interest charge / current balance × 12. The 12-month average understates true APR when the user paid in full some months (no charge) or had a 0% promo period. If fewer than 9 of the trailing 12 months had charges, mark APR confidence as "low" and say so plainly — there's likely a promo period or paid-in-full month skewing the inference.
+**Save what the user confirms.** As soon as the user gives or corrects a balance, APR or minimum, offer to save it, then write it:
+
+- **With `investments_write`:** `investments_write { "items": [{ "liability": { "name", "kind", "lender", "current_principal", "principal_as_of", "apr_pct", "minimum_payment", "payment_day", "account": <account id if connected>, "intake": "user" } }] }`. Pass the liability `id` (and `version`) from the `liabilities` read to update one already recorded. This also works for debts with no connected account.
+- **Without it, on a connected account:** `admin { "entity": "account", "action": "set_note", "id": <account id>, "note": <text> }`. `set_note` replaces the whole note, so keep any existing note text and replace only the debt line: `Debt terms (user, YYYY-MM-DD): APR 28.9%, minimum $45, balance $2,140`. Leave out any term the user didn't give.
+- **Without it, for a debt with no connected account:** there's nowhere in Cashflow to save it yet. Say so, and suggest the user keep the statement handy for next time.
+
+**APR inference** (only when no recorded, saved or user-given APR exists): prefer the most-recent-month interest charge / current balance × 12. The 12-month average understates true APR when the user paid in full some months (no charge) or had a 0% promo period. If fewer than 9 of the trailing 12 months had charges, mark APR confidence as "low" and say so plainly — there's likely a promo period or paid-in-full month skewing the inference.
 
 **Filter out leases.** Recurring outflows whose raw description contains `LEASE` or `RENT` are leases, not amortizing debt. Drop them from the inventory before simulating. (Toyota / Honda Financial / BMW Financial often appear as "TOYOTA ACH LEASE" — the lender name handles both leases and loans, so the description is the tell.)
 
@@ -124,7 +138,9 @@ If the answer is zero, the simulator still runs — it just shows the minimums-o
 
 **If you have neither a minimum payment nor a usable throw amount, don't simulate.** Even a single-debt trajectory needs at least one number to project forward. Output the inventory and the cost-of-debt headline, then ask the user for a minimum payment off the most recent statement, or a throw amount they're comfortable with. Better to stop honestly than fabricate a number.
 
-**If two or more debts have known balance + APR**, run both side-by-side using simple month-by-month simulation:
+**If Cashflow ran the payoff** (the `investments` tool is listed and the debts are recorded with APRs), re-read `investments { "liabilities": { "extra_monthly": <throw> } }` and quote `by_ccy.<currency>`: `baseline`, `snowball` and `avalanche`, each with months, total interest and payoff order, plus `avalanche_vs_snowball_interest_saved`. With a single debt it returns `with_extra` instead. Don't re-simulate. Debts it left out of the comparison (a lease, or an unknown APR) are listed with a reason: name them.
+
+**Otherwise, if two or more debts have known balance + APR**, run both side-by-side using simple month-by-month simulation:
 
 - **Snowball**: order debts smallest balance first. Pay minimums on every debt. Add the throw amount to debt #1. When #1 clears, roll its minimum payment plus the throw onto debt #2. Repeat.
 - **Avalanche**: same mechanic, ordered highest APR first.
@@ -147,11 +163,9 @@ Skip debts with `unknown` balance from both simulations and note them: "Sallie M
 
 If Step 6 produced two strategies, present them side-by-side and explain:
 
-Both strategies work. Avalanche is the math — it minimizes total interest. Snowball is the momentum — clearing a small debt fast feels like progress, and feeling like progress is what keeps people on the plan. The right answer depends on the person.
+Both strategies work. Avalanche minimizes total interest. Snowball clears the smallest balance first, which some people find keeps them going. Money writers disagree here: Ramsey's baby steps use the snowball, and most rate-focused writers (Bogleheads among them) use the avalanche. State the interest difference as a fact, name both views, and let the user choose. When the difference is small, say that too, without deciding for them.
 
-When the strategies are close (within a few hundred dollars over multiple years), say so: at that point the math difference is small enough that snowball's behavioral edge is probably worth more.
-
-The system prompt commits to "where money writers disagree, present the tradeoff." This is the skill where that line gets used. Lay it out and let the user choose.
+If the user has already said which framework they follow, or asks "what would Ramsey say," use the `frameworks` skill for that lens's view. Otherwise stay neutral.
 
 If Step 6 produced a single trajectory (one debt), skip this step entirely. Quote the months-to-zero, the total interest at the chosen throw amount, and ask whether the user wants to try a different throw to see how the date moves.
 
@@ -163,7 +177,7 @@ When the user comes back later — "how am I doing on debt" — recompute the in
 - **Ahead of schedule** — paid down faster than projected. Recompute the debt-free date.
 - **Behind** — paid down slower (or made minimums only). Recompute and note what changed.
 
-You don't need to persist the plan in the database. Recompute it each session from current balances and the user's stated throw amount. The data tells you the trajectory.
+Start from the saved terms (recorded liabilities or account notes from Step 3), not from scratch, and update them if the user gives new numbers. The trajectory is recomputed from current balances each time; the terms the user gave are not re-asked.
 
 ## Voice notes
 
@@ -171,7 +185,7 @@ You don't need to persist the plan in the database. Recompute it each session fr
 - Quote APRs as numbers, not adjectives. "28.9% APR," not "high-interest."
 - Don't moralize. The user knows debt is a drag. Putting a number on it is the value-add.
 - For BNPL stacks, name each provider with its own line — "Affirm $340, Klarna $180, Afterpay $95," not lumped as "BNPL debt."
-- Skip "you should." Frame as "here's what the math says, here's what most people find sticks."
+- Skip "you should." Frame as "here's what the math says, and here's where the frameworks differ."
 
 ## What this skill deliberately does not do
 
