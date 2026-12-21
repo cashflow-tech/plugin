@@ -60,10 +60,10 @@ Issue these in one tool-use turn:
 - `admin { "entity": "account", "action": "list" }` — account notes carry debt terms saved in earlier sessions (see Step 3). Read the `note` on each `credit_card` and `loan` account.
 - `query { "include": ["accounts"] }` — find `credit_card` and `loan` accounts and their balances
 - `query { "recurring": true }` — recurring outflows; many will be debt payments
-- `query { "by": ["party"], "type": "expense", "period": "trailing_12m", "search": "INTEREST CHARGE" }` — interest hits per lender. **Description search is the primary path here.** The `Interest Charges` category is often empty in production data even when interest is being paid.
-- `query { "period": "trailing_12m", "type": "pnl" }` — surplus signal for Step 5 (income − expenses; `sources_uses.ratios.savings_rate` comes back without any `include`). Use `trailing_12m` (not `trailing_3m`, which often collapses to a partial current month). `type: "pnl"` excludes transfers and investment flows so the income figure isn't polluted by Schwab/Fidelity transfers for users with brokerage activity.
+- `query { "by": ["account"], "type": "expense", "period": "trailing_12m", "search": "INTEREST CHARGE" }` — interest hits per card or loan account. Group by account, not party: interest rows usually carry a generic party ("Interest Charge"), so a party split returns one row for every lender. **Description search is the primary path here.** The `Interest Charges` category is often empty in production data even when interest is being paid.
+- `query { "period": "trailing_12m" }` — surplus signal for Step 5: the summary's `net` (income − expenses; `sources_uses.ratios.savings_rate` comes back without any `include`). Use `trailing_12m` (not `trailing_3m`, which often collapses to a partial current month). The summary's `income` and `expenses` already leave out transfers and investment flows, which it reports separately as `investments` and `transfers`; add `"exclude_tag": ["one-time"]` if the household tags one-offs such as a share sale.
 
-If the description-search returns nothing, also try `"FINANCE CHARGE"` and `"PURCHASE INTEREST"` (some lenders use different wording), then fall back to `query { "by": ["party"], "type": "expense", "period": "trailing_12m", "category": "Interest Charges" }`. If everything's empty, accept that interest isn't measurable for this user and say so in the headline.
+If the description-search returns nothing, also try `"FINANCE CHARGE"` and `"PURCHASE INTEREST"` (some lenders use different wording), then fall back to `query { "by": ["account"], "type": "expense", "period": "trailing_12m", "category": "Interest Charges" }`. If everything's empty, accept that interest isn't measurable for this user and say so in the headline.
 
 **Read the `warnings` field on every response.** A `sync_incomplete` warning means the user has accounts still loading historical data — the picture you're computing on is partial. Surface that to the user before quoting numbers ("X is still syncing; these numbers may shift over the next day"), and weight your inventory accordingly: a debt that hasn't shown a payment yet may just not have synced.
 
@@ -82,7 +82,7 @@ When you pivot, be plain about what you saw and what conversation would help ins
 
 ### Step 3: Build the inventory
 
-Combine the signals into one row per debt:
+Combine the signals into one row per debt. Start from recorded liabilities, then add every connected `credit_card` and `loan` account with a balance that isn't already there: the `liabilities` read can leave out connected cards, so a card that charged interest may be missing from it.
 
 Order of trust for each term: what the user tells you now (then save it over the old value), then a recorded liability (`investments`), then terms saved in an account note, then inference from transactions. Inferred terms are estimates; say so.
 
@@ -100,13 +100,13 @@ Drop Plaid-connected accounts at zero balance. Don't include them in the report.
 
 **Save what the user confirms.** As soon as the user gives or corrects a balance, APR or minimum, offer to save it, then write it:
 
-- **With `investments_write`:** `investments_write { "items": [{ "liability": { "name", "kind", "lender", "current_principal", "principal_as_of", "apr_pct", "minimum_payment", "payment_day", "account": <account id if connected>, "intake": "user" } }] }`. Pass the liability `id` (and `version`) from the `liabilities` read to update one already recorded. This also works for debts with no connected account.
+- **With `investments_write`:** `investments_write { "items": [{ "liability": { "name", "kind", "lender", "current_principal", "principal_as_of", "apr_pct", "minimum_payment", "payment_day", "account": <account id if connected>, "intake": "user" } }] }`. Set `kind` to what the debt is (`credit_card`, `auto_loan`, `lease`, and so on), and leave out any term the user didn't give: a lease has no APR, so omit `apr_pct` rather than write 0, and never store an unknown APR as 0%, which then reads as fact. Pass the liability `id` (and `version`) from the `liabilities` read to update one already recorded. This also works for debts with no connected account.
 - **Without it, on a connected account:** `admin { "entity": "account", "action": "set_note", "id": <account id>, "note": <text> }`. `set_note` replaces the whole note, so keep any existing note text and replace only the debt line: `Debt terms (user, YYYY-MM-DD): APR 28.9%, minimum $45, balance $2,140`. Leave out any term the user didn't give.
 - **Without it, for a debt with no connected account:** there's nowhere in Cashflow to save it yet. Say so, and suggest the user keep the statement handy for next time.
 
-**APR inference** (only when no recorded, saved or user-given APR exists): prefer the most-recent-month interest charge / current balance × 12. The 12-month average understates true APR when the user paid in full some months (no charge) or had a 0% promo period. If fewer than 9 of the trailing 12 months had charges, mark APR confidence as "low" and say so plainly — there's likely a promo period or paid-in-full month skewing the inference.
+**APR inference** (only when no recorded, saved or user-given APR exists): prefer the most-recent-month interest charge / the balance when that charge posted × 12. Don't divide by today's balance if the card has been paid down since (that gave about 1,930% in one check-in); if the balance at the time isn't known, skip inference and ask. The 12-month average understates true APR when the user paid in full some months (no charge) or had a 0% promo period. If fewer than 9 of the trailing 12 months had charges, mark APR confidence as "low" and say so plainly — there's likely a promo period or paid-in-full month skewing the inference.
 
-**Filter out leases.** Recurring outflows whose raw description contains `LEASE` or `RENT` are leases, not amortizing debt. Drop them from the inventory before simulating. (Toyota / Honda Financial / BMW Financial often appear as "TOYOTA ACH LEASE" — the lender name handles both leases and loans, so the description is the tell.)
+**Filter out leases.** A recorded liability with `kind: "lease"` is a lease, and so is a recurring outflow whose raw description contains `LEASE` or `RENT`. Leases aren't amortizing debt. Drop them from the inventory before simulating. (Toyota / Honda Financial / BMW Financial often appear as "TOYOTA ACH LEASE" — the lender name handles both leases and loans, so the description is the tell.)
 
 **Flag loans with no observable repayment.** A connected loan account with a non-zero balance and zero recurring outflows toward the lender is worth surfacing — either the user isn't paying it (deferred or delinquent), or the payment goes through a route the agent doesn't see (payroll deduction, internal transfer). Don't silently include it in the simulation. Ask.
 
@@ -126,9 +126,9 @@ One question:
 
 > "Above the minimums, how much can you put toward debt each month?"
 
-If they don't know, use the surplus already pulled in Step 1 — `trailing_12m` with `type: "pnl"` so investment transfers don't pollute it. Float it: "Over the past year you've had about $X/mo left after expenses. Want to use that, a different number, or run both?" Don't insist on a number.
+If they don't know, use the surplus already pulled in Step 1 (the `trailing_12m` summary's `net`). Float it: "Over the past year you've had about $X/mo left after expenses. Want to use that, a different number, or run both?" Don't insist on a number.
 
-Sanity-check the income figure before quoting. If trailing-12m income looks impossibly large (e.g., millions), there are likely investment transfers leaking past the `pnl` filter — surface that and ask the user what number to use instead of fabricating a throw amount.
+Sanity-check the income figure before quoting. If trailing-12m income looks impossibly large (e.g., millions), there are likely one-off sales or investment transfers counted as income — surface that and ask the user what number to use instead of fabricating a throw amount.
 
 If the answer is zero, the simulator still runs — it just shows the minimums-only path with no acceleration. That's still useful: it gives the debt-free date as a function of doing nothing differently.
 

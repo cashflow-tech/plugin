@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.1 (2026-12-21)
+
+Fixes from five framework check-ins run on live data:
+
+- frameworks: pick the income denominator by income shape (the summary's `income`, with and without `one-time`, instead of `paychecks.monthly_avg` alone); stop treating `flows` as a savings total; warn about the two `savings_rate` fields, read `warnings` first and show `plan.pace_pct`; save the chosen framework on an account note, matching README principle 6
+- 50/30/20: don't double-count loan minimums already tagged essential; leave taxes and one-off purchases out of needs
+- Conscious Spending Plan: source the investments share; fall back to `type: "savings"` accounts when savings tags aren't set
+- Ramsey: essential coverage for step 3, 529 balances for step 5, `assets.linked_debt` before calling step 6 done
+- Bogleheads: fetch the wiki's current rate cutoffs and date them; read and offer the `emergency-fund` account tag
+- FIRE: define invested assets, check `account_map` for unconnected brokerages, name the draw-rate inputs
+- debt: interest by account, not party; drop the no-op `type: "pnl"`; add connected cards missing from `liabilities`; infer APR from the balance when interest posted; record leases as `kind: "lease"` with no APR, never an unknown APR as 0%
+- enveloping: "all seven" calls; leave `kind: "transfer"` card payoffs out of the sweep
+
 ## 0.9.0 (2026-12-21)
 
 - README: add the **Tool and plugin boundary** principles (facts and math in Cashflow's tools, judgment and framework lenses in the skills), and list the preview `investments` / `investments_write` tools
