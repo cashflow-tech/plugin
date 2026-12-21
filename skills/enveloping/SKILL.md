@@ -1,6 +1,6 @@
 ---
 name: enveloping
-description: Help the user set up or review an envelope budgeting system — physically separating non-discretionary bills from discretionary spending money so the bills are always covered and the rest is guilt-free. Use this skill whenever the user asks about envelope budgeting, paycheck splitting, automating bill payments, separating bills from spending, structuring multiple accounts, setting up a "bill pay" or "fixed costs" account, "what should I move to my bill account each paycheck", "how do I make sure my rent is covered", "how much can I actually spend", or references Ramit Sethi's Conscious Spending Plan or any three-bucket framework. Trigger even when the user doesn't know the term "enveloping" — phrases like "I keep accidentally spending my rent money", "I want to know what's safe to spend without worrying", "I want my bills to come out of a different account", or "I want to pay myself first" all mean this skill.
+description: Help the user set up or review an envelope budgeting system — physically separating non-discretionary bills from discretionary spending money so the bills are always covered and the rest is guilt-free. Use this skill whenever the user asks about envelope budgeting, paycheck splitting, automating bill payments, separating bills from spending, structuring multiple accounts, setting up a "bill pay" or "fixed costs" account, "what should I move to my bill account each paycheck", "how do I make sure my rent is covered", "how much can I actually spend", or wants to set up the accounts behind a three-bucket plan such as the Conscious Spending Plan. Trigger even when the user doesn't know the term "enveloping" — phrases like "I keep accidentally spending my rent money", "I want to know what's safe to spend without worrying", "I want my bills to come out of a different account", or "I want to pay myself first" all mean this skill.
 ---
 
 # Enveloping (Envelope Budgeting)
@@ -11,9 +11,9 @@ Help the user design a paycheck → accounts flow where fixed bills are always c
 
 The simplest budgeting trick that actually works is physical separation: keep the money you owe (rent, utilities, insurance, loan payments) in a different account from the money you spend day-to-day. Once the "bill account" has enough to cover the month, whatever is in the spending account is genuinely yours — no anxiety about whether you can afford lunch, no surprise overdraft on rent day.
 
-The math is unglamorous: figure out monthly non-discretionary spend, figure out monthly take-home pay, divide by paychecks per month, sweep that amount on payday. The hard part is doing it once, automating it, and trusting the system.
+The math is unglamorous, and Cashflow already does it: `paycheck_plan` lays out each upcoming paycheck with the bills it has to cover before the next one, a share set aside for bills that come less often, and what's left. The hard part is doing it once, automating it, and trusting the system.
 
-This is the practical core of Ramit Sethi's Conscious Spending Plan — his three-bucket model splits take-home into fixed costs, savings/investing, and guilt-free spending. Sethi suggests rough percentages (50–60% / 10–20% / 20–35%) but those are rules of thumb for someone starting from scratch, not a target every household should match. Some households save aggressively (savings rate well above 20%); others have lumpy variable comp that distorts any percentage. Use the framework, ignore the percentages when they don't fit.
+This skill states the facts (what the bills take from each check, and what share of take-home that is). It doesn't judge whether that share is too high. Frameworks that do, such as Ramit Sethi's Conscious Spending Plan or 50/30/20, live in the `frameworks` skill; use it only when the user asks for one or has said which they follow.
 
 Most people get the bulk of the benefit just from separating fixed costs out — call it tier 1. Multi-bucket sinking funds (vacation, gifts, car maintenance) are tier 2, only useful once tier 1 is running clean.
 
@@ -29,8 +29,10 @@ Most people get the bulk of the benefit just from separating fixed costs out —
 
 ### Step 1: Pull the data (single parallel turn)
 
-Issue all five in one tool-use turn:
+Issue all six in one tool-use turn:
 
+- `paycheck_plan { "checks": 6, "spread": "all" }` — the per-check bill load. With `spread: "all"`, any bill that comes less often than the paycheck (rent against weekly pay, an annual premium) is spread evenly across checks, which is exactly a bill-account sweep. Each column's `spoken_for` is what that check must move to cover bills; `items` and `set_asides` say which bills, each with `src`; `before` says whether checking + savings cover what's due before the next check. If it answers `no_paycheck`, there's no detected paycheck: use the income fallback in Step 2.
+- `query { "by": ["category_tag"], "type": "expense", "period": "last_90d" }` — spend split essential / discretionary / untagged, using the household's own category tags
 - `query { "recurring": true }` — non-discretionary obligations on the expense side
 - `query { "paychecks": true }` — income side with cadence already labeled, plus trailing-90d non-recurring income (variable comp signal)
 - `query { "account_summary": true, "period": "last_90d" }` — per-account inflow/outflow/net/balance/n in one shot
@@ -49,24 +51,11 @@ When you pivot, be plain: "Before envelopes make sense, the thing eating the cus
 
 ### Step 2: Compute the numbers
 
-**Monthly non-discretionary spend** — sum recurring obligations the user can't easily cancel:
+**Per-paycheck sweep** — read it from `paycheck_plan`, don't rebuild it. The sweep is the typical `spoken_for` across the planned checks (they differ a little when a bill lands in one window and not another; quote the range if it's wide). Round to a clean number ($50 or $100 increments). Its `items` are the bills that drew on each check; list them so the user can see what's in the number.
 
-Include:
-- Rent / mortgage
-- Utilities (electric, gas, water, internet, phone)
-- Insurance (auto, home, life, health premiums)
-- Loan payments (auto, student, credit card minimums)
-- Childcare / tuition
-- Genuinely required subscriptions (work software, etc.)
+**Which bills belong in the bill account** is the household's call, and Cashflow stores it as category tags (`essential` / `discretionary`). The `category_tag` query shows how their spend splits today. Some of those tags were set by Cashflow as a starting point, not by the household, so before leaning on them, show the essential categories and ask whether they match. Fix any the user disagrees with via `admin { "entity": "category", "action": "add_tag" | "remove_tag", "id": <category slug>, "tag": "essential" | "discretionary" }`, so every skill sees the same split from then on.
 
-Exclude:
-- Entertainment subscriptions (Netflix, Spotify, streaming) — discretionary
-- Gym, meal kits, hobby memberships — discretionary
-- Variable categories (groceries, gas, dining) — these belong in the spending account
-
-Note: many users already pay streaming/subs out of their bill-pay account because autopay is convenient. That's fine — don't treat it as a problem to fix. The tier 1 question is whether the hub is funded enough to cover everything that drafts from it, not whether each draft is "really" non-discretionary. Flag the discretionary share so the user can see it (often $200–400/mo of subs hide in plain sight), but only recommend moving them out if they specifically want stricter separation.
-
-Convert frequencies to monthly: weekly × 4.33, biweekly × 2.17, monthly direct, annual / 12.
+Note: many users already pay streaming/subs out of their bill-pay account because autopay is convenient. That's fine — don't treat it as a problem to fix. The tier 1 question is whether the hub is funded enough to cover everything that drafts from it, not whether each draft is "really" non-discretionary. Flag the discretionary share so the user can see it, but only suggest moving them out if they specifically want stricter separation.
 
 **Negative line items are a data flag, not a windfall.** If the `by group` query shows a category total below zero, it's net of refunds, returns, or a Plaid sign mismatch — there's an anomaly worth investigating, not a category that "earned money this period." Don't subtract it from the sweep computation. Mention it once so the user can correct the data, then exclude it from the math.
 
@@ -74,17 +63,9 @@ Convert frequencies to monthly: weekly × 4.33, biweekly × 2.17, monthly direct
 
 **When `monthly_avg` is zero but `irregular_income_90d` is non-zero**, the recurring detector didn't catch the user's actual income. Common patterns: 1099 / freelance with varying amounts, native-corp or pension dividends, cash or check deposits, and gig platforms (DoorDash, Uber) paying out at variable cadences. Don't fabricate a sweep number against unknown income — instead, surface what you see (`"~$X/mo of inflow over 90d that isn't categorized as a paycheck"`) and ask the user to confirm before running the math. The same applies when `monthly_avg` is suspiciously small (a $0.07 "Interest Earned" stream is not a paycheck).
 
-**Paycheck cadence** — already labeled on each paycheck (`weekly`, `biweekly`, `semimonthly`, `monthly`, `quarterly`, `semiannual`, `annual`). Convert to paychecks-per-month for the sweep math:
-- weekly → 4.33
-- biweekly → 2.17
-- semimonthly → 2
-- monthly → 1
+**Monthly figures for the share of take-home** — `recurring.totals.monthly_expenses` (already normalized to a month, live series only) against `paychecks.totals.monthly_avg`. State the share as a fact: "bills take about W% of take-home." Don't grade it; a target range belongs to a framework.
 
-**Per-paycheck sweep** — `monthly_non_discretionary / paychecks_per_month`, plus a buffer:
-- Steady salary: 5–10% buffer
-- Variable income: 15–20% buffer, plus suggest building a one-month float before relying on the system
-
-Round to a clean number ($50 or $100 increments).
+**A cushion on top of the sweep is a judgment call.** Ask whether they want one and how much. Variable income makes a slow week more likely to leave the bill account short, so say that plainly when `irregular_income_90d` is material, and let the user size it. If they follow a framework, the `frameworks` skill has that lens's view.
 
 ### Step 3: Detect what's already in place
 
@@ -104,12 +85,12 @@ When two earners contribute to one hub at different cadences (Adam biweekly, Mar
 Lead with the headline number. Two shapes depending on what you found:
 
 **No system yet (most users):**
-> Your monthly non-discretionary spend is about **$X** — that's **W%** of your monthly take-home (Sethi's CSP targets Fixed Costs at 50–60%; you're [in range / over / under]). You take home roughly **$Y** every two weeks, so to keep bills covered you'd move **$Z per paycheck** into a separate "bill pay" account. Whatever stays in your main checking is then yours to spend without thinking.
+> Your regular bills come to about **$X** a month — about **W%** of your monthly take-home. You take home roughly **$Y** every two weeks, so to keep bills covered you'd move **$Z per paycheck** into a separate "bill pay" account. Whatever stays in your main checking is then yours to spend without thinking.
 >
 > You don't have a bill pay account today. The simplest setup: open a second checking account at your existing bank (same login, no new app), set up an automatic transfer the day after payday for $Z, then move every bill autopay to draft from the new account.
 
 **System exists:**
-> You're already running a bill pay setup — **\<Account Name\>** is the hub. \<Funded by X from \<source\>, Y from \<source\>\>. Recurring outflow is **$X/mo** (**W%** of your $Y/mo take-home; Sethi's CSP target for Fixed Costs is 50–60%), so the hub is \<over/under/right\>-funded by **$Z/mo** on the recurring view.
+> You're already running a bill pay setup — **\<Account Name\>** is the hub. \<Funded by X from \<source\>, Y from \<source\>\>. Recurring outflow is **$X/mo** (**W%** of your $Y/mo take-home), so the hub is \<over/under/right\>-funded by **$Z/mo** on the recurring view.
 >
 > [If sweep is too low: name the gap, suggest a new amount.]
 > [If sweep looks high but the hub balance is still flat: non-recurring stuff (variable bills, anomalies) is consuming the apparent surplus — the system is matching real outflow even if recurring sums don't show it. Reconcile against the actual current balance before recommending a change.]
@@ -117,7 +98,7 @@ Lead with the headline number. Two shapes depending on what you found:
 
 **Fixed-income or very-low-income (single SSI/SSA stream, take-home under ~$2k/mo):**
 
-Skip the percentage-of-take-home framing entirely — Ramit's 50/30/20 (or any similar split) doesn't apply when there isn't slack to allocate. Tier 1 mechanics (separating the bill draft from the spending account) are still useful as a discipline if the user wants the structure, but the more useful conversation first is what's quietly draining the cushion: typically credit-card interest, EWA fees, or a recurring line the user has stopped seeing. Surface that line by name, give the actual dollar impact, and let the user decide whether to engage. Only return to envelope mechanics if they ask.
+Skip the percentage-of-take-home framing entirely — no split is meaningful when there isn't slack to allocate. Tier 1 mechanics (separating the bill draft from the spending account) are still useful as a discipline if the user wants the structure, but the more useful conversation first is what's quietly draining the cushion: typically credit-card interest, EWA fees, or a recurring line the user has stopped seeing. Surface that line by name, give the actual dollar impact, and let the user decide whether to engage. Only return to envelope mechanics if they ask.
 
 A common mistake here is to recommend cutting the sweep based on `inflow − recurring_outflow > 0`, when in fact non-recurring charges (anomalies, variable utility bills, occasional larger insurance hits) are eating that surplus. The actual hub balance is the truth — if it's not accumulating despite the recurring math saying it should, the recurring view is incomplete.
 
@@ -125,7 +106,7 @@ To quantify the gap, run a follow-up:
 - `query { "account": "<hub>", "is_recurring": false, "period": "last_90d", "by": ["category"] }` — non-recurring drafts hitting the hub, grouped by category. The total here usually explains the apparent surplus.
 - Cross-check with `anomalies.by_account` from any summary query — gives a per-account total of large/unusual drafts in one number.
 
-Always show a short breakdown of which recurring items you counted as non-discretionary so the user can correct you. Common disputes:
+Always show a short breakdown of which bills are in the sweep so the user can correct you, and save corrections as category tags (Step 2). Common disputes:
 - Phone bill — usually non-discretionary, but ask if it's a family plan they could cut
 - Gym, music streaming — borderline; let the user decide
 - Insurance premiums — non-discretionary even if quarterly/annual
@@ -135,9 +116,11 @@ Always show a short breakdown of which recurring items you counted as non-discre
 Don't push the multi-envelope version on someone who hasn't gotten tier 1 going. Once they have, or if they ask:
 
 > If you want to go further, the next layer is splitting the *non-bill* money:
-> - **Savings envelope**: 5–10% of take-home, swept the same way as the bill account, untouched until you have a goal
-> - **Sinking funds**: separate sub-accounts for predictable-but-irregular costs (vacation, gifts, car maintenance, holidays, annual insurance). Sweep a monthly amount, draw down when the bill arrives, never get blindsided.
-> - **Investing**: out of scope for Cashflow, but Ramit's plan suggests routing 10% to long-term investing automatically once fixed costs and savings are running.
+> - **Savings envelope**: a fixed amount per paycheck, swept the same way as the bill account, untouched until you have a goal. How much is your call (the frameworks differ).
+> - **Sinking funds**: separate sub-accounts for predictable-but-irregular costs (vacation, gifts, car maintenance, holidays, annual insurance). Sweep a monthly amount, draw down when the bill arrives, never get blindsided. `paycheck_plan`'s `set_asides` already sizes the per-check share for the irregular bills Cashflow sees.
+> - **Investing**: out of scope for Cashflow's own advice; if the user wants a target, use the `frameworks` skill for the lens they follow.
+
+Tag each envelope account so Cashflow knows what it's for: `admin { "entity": "account", "action": "add_tag", "id": <account id>, "tag": "bills" | "emergency-fund" | "savings-goal" }`. The forecast and paycheck plan read the `bills` tag.
 
 The biggest win by far is the first split. Five envelopes with leaks beat by one bill account that works.
 
@@ -146,10 +129,10 @@ The biggest win by far is the first split. Five envelopes with leaks beat by one
 - **Show the math.** People don't trust the sweep number unless they can see what went into it. Always include the per-line breakdown of non-discretionary items.
 - **Don't recommend specific banks or account types.** Cashflow doesn't know what's available to the user. Say "second checking account at your existing bank" generically. The point is separation, not the brand.
 - **Don't move money for the user.** Cashflow is read-mostly here. The output is "go set this up at your bank," not "I'll do it." Be clear about that.
-- **Variable income changes the math.** Wider buffer (15–20%), and recommend building a one-month float in the bill account before depending on the sweep. Otherwise a slow week breaks rent.
+- **Variable income changes the math.** Say plainly that a slow week can leave the bill account short, and ask how much float the user wants before depending on the sweep.
 - **Resist over-engineering.** If the user is anxious about bills, give them tier 1 and stop. Tier 2 is only useful when tier 1 is boring.
 - **Reconcile against actual balances, not just the recurring sum.** Recurring detection misses irregular bills (variable utilities, quarterly anomalies, one-off larger draws). If the hub is receiving more than the recurring math says it spends but the balance is flat, the recurring view is incomplete — don't recommend a sweep cut based on the gap.
 - **Two earners with different cadences is normal.** Biweekly + semimonthly into a shared hub gives uneven monthly inflows (some months get an extra biweekly pull). Note it if the hub balance ever runs thin; otherwise leave alone.
-- **Reference Ramit lightly.** The Conscious Spending Plan is a useful framing if it fits the conversation, but most users just want the number to move per paycheck. Don't lecture.
+- **Frameworks only on request.** The Conscious Spending Plan or 50/30/20 can be a useful framing if the user wants one (`frameworks` skill), but most users just want the number to move per paycheck. Don't lecture.
 - **Don't double-count income.** If a paycheck splits across two recurring inflows (employer + bonus, or two jobs), make sure you're summing actual dollars in, not duplicating.
 - **Tone**: matter-of-fact, no judgement. People come to enveloping when something feels wrong; the job is to make the picture concrete and the next move obvious.

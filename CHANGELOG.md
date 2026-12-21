@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0 (2026-12-21)
+
+- README: add the **Tool and plugin boundary** principles (facts and math in Cashflow's tools, judgment and framework lenses in the skills), and list the preview `investments` / `investments_write` tools
+- frameworks: new. Named lenses (Conscious Spending Plan, 50/30/20, Ramsey's baby steps, the Bogleheads investing order, FIRE) over Cashflow's neutral facts; every target is attributed to its framework and passed to the tool as an input
+- debt: save balances, APRs and minimums the user gives (a recorded liability with `investments_write` where that preview tool is listed, otherwise the account's note) and read them back instead of re-asking; use `investments { liabilities }` and its payoff comparison when listed, simulating by hand only otherwise; present snowball vs avalanche without picking one
+- enveloping: build the per-paycheck sweep from `paycheck_plan { spread: "all" }` and the household's essential/discretionary category tags instead of hand-converting frequencies; drop the CSP percentages and buffer sizes from the neutral skill
+- burnrate: state fixed costs as a share of take-home without grading it against Sethi's 50–60%
+- plan: remove the stale "default 20% savings anchor" (no longer returned); compare against `frameworks.savings_rate.current_pct` and read `income_shape`
+- cards: read and save confirmed card rewards on each card's account note; label point valuations and the rewards table as estimates
+- benefits: update the poverty-guideline table to HHS's 2026 figures (it held the 2025 ones under a 2026 label), cite the source, and date the EITC figures
+
 ## 0.8.2 (2026-12-19)
 
 - setup: remove retired `set_is_transfer` from transfer rule examples

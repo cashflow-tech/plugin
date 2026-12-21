@@ -45,7 +45,8 @@ If a plan exists for `year - 1`, `propose` automatically rolls it forward withou
 
 Read all four sections returned:
 1. **`preview.totals` & `preview.frameworks`:**
-   - The 3-number equation: `planned_income`, `planned_base` + `planned_events` = `planned_expenses`, `planned_net`, and `savings_rate_pct` compared against the default 20% savings anchor (`frameworks.savings_anchor`, or decumulation framing when living off investments).
+   - The 3-number equation: `planned_income`, `planned_base` + `planned_events` = `planned_expenses`, `planned_net`, and `savings_rate_pct`. Compare the planned rate with the household's current rate (`frameworks.savings_rate.current_pct`; `decumulation: true` means they're living off investments, so a negative rate is expected). Cashflow sets no target savings rate: if the user wants one, ask for it, or take it from the framework they follow (`frameworks` skill), and pass it as `target_savings_rate_pct`.
+   - **`frameworks.income_shape`:** `steady`, `variable`, `lumpy` or `unknown`, from how much monthly income has varied. A description of the history, not advice.
    - **`frameworks.annual_bills`:** each big irregular bill's annual estimate and exact `monthly_set_aside` (and `per_paycheck_set_aside` when a primary paycheck schedule exists).
    - **`preview.seasonal.by_month`:** the 12-month projected cash spending curve.
 2. **`basis.coverage`:** when the household has 3–11 complete active months (`annualized: true`), tell the user what months backed the annualized base. When `reliability: "low"` (<3 complete active months), warn clearly that history is still thin so numbers were not annualized.
