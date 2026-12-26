@@ -37,29 +37,37 @@ Run all eight sections in order. Each is independent — omit any section that r
 
 ### 1. Subscription leaks
 
-One call does the finding. Cashflow decides what is a subscription, trial trap, competing overlap, paid twice, stopped, or new — don't re-derive it from `recurring` or detail rows.
+One call lists the evidence. Cashflow finds the repeating charges and computes their costs, overlaps, duplicates and stops, so don't re-derive those from `recurring` or detail rows. It doesn't decide which charges are subscriptions or trial traps. That call is yours to propose and the user's to confirm.
 
 ```json
 { "subscriptions": true }
 ```
 
-A subscription is a recurring outflow in Media or Health › Gym, a steady-amount charge outside obligations, or a known trial trap. Obligations (rent, loans, card payments, insurance, metered utilities, taxes, tuition, childcare) are excluded; internet and phone are included. The user moves a series in or out with `admin { entity: "recurring_series", action: "add_tag" | "remove_tag", id, tag: "subscription" }` (persistent; no recategorizing).
+The response has `scope: "repeating_charges"`: every live repeating expense or uncategorized charge, **including rent, utilities, insurance and groceries**. `total` covers all of it, so never call `total` the subscription total.
 
-Output starts with `traps`, then `categories` with monthly/yearly totals; each item includes `first` and `paid` (total since first charge). Surface in order (skip absent ones):
+**Pick out the subscriptions first**, from `traps` and `categories`:
 
-- **`traps`** — one-time web tools or trials turned recurring (PDF/form fillers, people-search, credit-score trials), any category. State monthly cost and `paid` since `first` ("IdentityIQ: $34.99 a month, $510 since September 2025"), and ask if meant to keep.
-- **`twice`** — same service billed on two series this cycle (e.g., two Audible plans, Spotify Family + Individual, Google One on two cards). Name both charges and accounts.
+- Tagged `subscription` in `tags`: the household already said so. `labeled_subscriptions` totals only these.
+- Untagged: propose the ones that are plainly cancelable services (streaming, music, software, news, gym, memberships, apps; a known `service` and a small or absent `stddev` support it, but a steady amount alone doesn't, since rent is steady too). Leave out obligations: rent, loans, insurance, utilities, taxes, tuition, childcare. Internet and phone are bills, but worth listing when the user asks what they could renegotiate.
+- `subscription_labels: "none_set"` means nobody has tagged any yet, not that there are no subscriptions. `"user_labeled"` doesn't mean the tags are complete.
+
+Say which ones are your reading. Once the user confirms or corrects one, save it with `admin { entity: "recurring_series", action: "add_tag" | "remove_tag", id, tag: "subscription" }` (or `tag: "trial-trap"`). Tags persist, and no recategorizing is needed. Don't tag on your own inference.
+
+Each item includes `monthly`, `yearly`, `first` and `paid` (total since first charge). Surface in order (skip absent ones):
+
+- **Trial traps** — one-time web tools or trials turned recurring (PDF/form fillers, people-search, credit-score trials), any category. `traps` holds only series already tagged `trial-trap`, and is absent when there are none, so also scan `categories` for untagged ones by name. State monthly cost and `paid` since `first` ("IdentityIQ: $34.99 a month, $510 since September 2025"), and ask if meant to keep. Call an untagged one a possible trap.
+- **`twice`** — same service or merchant billed on two series this cycle (e.g., two Audible plans, Spotify Family + Individual, Google One on two cards). Name both charges and accounts. It covers bills too, and two insurance policies or two electric meters can be legitimate, so ask before calling it a duplicate.
 - **`overlap`** — competing services side by side with combined monthly/yearly cost ("Netflix, Hulu and Peacock: $46 a month"). Ask whether they still use each; never tell them to cancel. `bundled` flags one already included in another ("Amazon Prime includes Prime Video").
-- **`looks_new`** — 2–3 monthly charges not yet confirmed as recurring (often converted trials). Ask if theirs; tagging `one-time` drops them.
-- **Price changes** — items with `price { was, now, since }`.
-- **`stopped`** — no charge in two cycles; offer to mark ended.
+- **`looks_new`** — 2–3 monthly charges of the exact same amount, not yet confirmed as recurring. Some are converted trials; others are ordinary new bills (check `cat`), so call them new repeating charges, not new subscriptions. Ask if theirs; tagging the transactions `one-time` drops them. Food, Shopping and Entertainment are never checked here.
+- **Price changes** — items with `price { was, now, since }`, bills included.
+- **`stopped`** — any repeating charge with none in two cycles, bills included; offer to mark ended.
 - **`billed_through.apple` / `.google`** — see "Apple bills" below.
 
-**Section headline**: yearly cost of `traps` + `twice` + any confirmed unwanted subscriptions. Give `total.yearly` only as context ("you pay $1,140 a year in subscriptions"), not a leak.
+**Section headline**: yearly cost of trial traps the user doesn't want + the extra charge in each confirmed `twice` pair + any other confirmed unwanted subscriptions, counting each series once. Before they answer, show possible traps and duplicates as "up to $X a year to check." Give the summed `yearly` of the subscriptions you listed only as context ("about $1,140 a year in subscriptions"), not a leak.
 
 #### Apple bills
 
-Apple lumps App Store subscriptions and one-off purchases under one payee. `billed_through.apple.not_in_list` is Apple spend unexplained by listed subscriptions.
+Apple lumps App Store subscriptions and one-off purchases under one payee. `billed_through.apple.not_in_list` is Apple spend unexplained by the listed repeating charges.
 
 **If you can search email:**
 
@@ -302,7 +310,7 @@ Skip orphan parties and empty categories. Frame as: "These might affect what I'm
 Lead the report with:
 
 - **Total annualized leak** (dollars) — sum ONLY:
-  - Section 1 `twice` + subscriptions the user confirms they don't use (never `total` active subscriptions)
+  - Section 1 trial traps, duplicates and subscriptions the user confirms they don't want, each series once (never `total`, which includes rent and bills). List unconfirmed ones separately as "to check"
   - Section 2 fees (12m)
   - Section 3 net interest (12m, net of reversals)
   - Section 4 BNPL/Cash Advance fees and net outflows (excluding paybacks and personal loans)

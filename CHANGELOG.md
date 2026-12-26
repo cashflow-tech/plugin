@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2 (2026-12-26)
+
+Cashflow's `{ subscriptions: true }` now lists every repeating charge neutrally (`scope: "repeating_charges"`, cashflow `#4514`) and no longer decides what is a subscription or trial trap:
+
+- burnrate: sort repeating charges into subscriptions, fixed obligations and other repeating spending in the skill, instead of reading `subscriptions.total` (which now includes rent and bills) as the subscription share
+- leaks: propose which charges are subscriptions or trial traps, and save the `subscription` / `trial-trap` tag only once the person confirms; ask before counting a `twice` pair, which now covers bills; count only confirmed items in the headline
+- recap: call new, repriced and stopped items repeating charges, not subscriptions, and read the monthly close's `trial_traps` as tagged ones only
+
 ## 0.9.1 (2026-12-21)
 
 Fixes from five framework check-ins run on live data:

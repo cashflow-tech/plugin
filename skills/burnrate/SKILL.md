@@ -17,7 +17,7 @@ Burn rate is the floor — the minimum you spend each month before any discretio
 
 ## Workflow
 
-1. **Fetch recurring series and the subscription review.** Call the `query` MCP tool twice, in one batch:
+1. **Fetch recurring series and the repeating-charges review.** Call the `query` MCP tool twice, in one batch:
    ```json
    { "recurring": true }
    { "subscriptions": true }
@@ -42,10 +42,12 @@ Burn rate is the floor — the minimum you spend each month before any discretio
    - Present the **total monthly burn** as a single headline number
    - **Frame as % of take-home**: divide total monthly burn by `paychecks.totals.monthly_avg` and present as "$X/mo = Y% of your take-home." State it as a fact; don't grade it. Whether that share is high depends on the framework (the Conscious Spending Plan, 50/30/20 and others draw the line differently), so only compare it against a range when the user asks for one or has said which framework they follow, using the `frameworks` skill. **Skip the % line entirely** if `paychecks.totals.monthly_avg` is missing, near zero, or `irregular_income_90d` is large relative to it (variable income makes the ratio meaningless).
 
-6. **Classify obligations.** Split the burn in two, using Cashflow's definition rather than your own:
-   - **Subscriptions** (could cancel tomorrow): `subscriptions.total.monthly` — every live subscription, trial traps and by category
-   - **Fixed obligations** (rent/mortgage, utilities, insurance, loan payments, property tax, car payment): the burn minus that
-   - Present each group's total and percentage of burn
+6. **Classify obligations.** `{ "subscriptions": true }` lists every live repeating charge (`scope: "repeating_charges"`), rent and utilities included. Cashflow doesn't decide which ones are subscriptions, so **never present `subscriptions.total` as the subscription total**. Sort the items in `categories` and `traps` yourself:
+   - **Subscriptions** (could cancel tomorrow): anything tagged `subscription` or `trial-trap`, plus untagged items that are plainly cancelable services (streaming, music, software, news, gym, memberships, apps). Sum each item's `monthly`, counting an item once.
+   - **Fixed obligations** (rent/mortgage, HOA, utilities, internet and phone, insurance, loan and car payments, taxes, tuition, childcare), plus `monthly_financing`
+   - **Other repeating spending**: what's left of the burn (a grocery box, donations, a regular haircut). Omit it when there is none.
+   - Present each group's total and percentage of burn. Say the split is your reading, and name any item you weren't sure about. When `subscription_labels` is `"user_labeled"`, `labeled_subscriptions` is the total of only what the household tagged. Untagged items may still be subscriptions, so don't treat it as complete.
+   - If the user confirms or corrects an item, offer to save it with `admin { entity: "recurring_series", action: "add_tag" | "remove_tag", id, tag: "subscription" }` so the next review starts from their labels.
 
 7. **Break down by category group.** Within each classification, show each group's contribution:
    - Group name → monthly total → % of burn → item count
@@ -53,9 +55,10 @@ Burn rate is the floor — the minimum you spend each month before any discretio
 
 8. **Flag notable items:**
    - Largest single recurring charge
-   - Subscriptions whose price changed: `price { was, now, since }` on `subscriptions` items
-   - Subscriptions listed but no longer charging: `subscriptions.stopped`
-   - New ones: `subscriptions.looks_new` (charges detection hasn't confirmed yet)
+   - Charges whose price changed: `price { was, now, since }` on `subscriptions` items
+   - Charges that stopped: `subscriptions.stopped`
+   - Possible new ones: `subscriptions.looks_new` (charges detection hasn't confirmed yet)
+   - These three cover bills as well as subscriptions; call each what it is
    - Paid twice (`subscriptions.twice`) and competing services (`subscriptions.overlap`) — ask, don't tell them to cancel
 
 9. **Upcoming charges.** From the forecast, list the next 5 charges due with dates and amounts.
