@@ -28,7 +28,7 @@ A recap turns transactions into a story — what happened with the money, what c
 ```json
 { "monthly_close": true, "month": "YYYY-MM" }
 ```
-This returns audited actuals (booked + adjusted bridge, top movers, unusual charges), statement tie-outs & missing prior months, duplicate/trial-trap/price-increase/fee/reimbursement checks, annual plan variance (`planned_spike` vs `over_est`, guardrails, year-end outlook), 60-day cash forecast + lumpy bills + insurance/Vested Interest dates, and idle checking cash in one deterministic call — replacing Steps 2 and 4 below (still fetch Step 3 year-ago comparison when useful, and apply Steps 5–6). For an in-progress month, week, quarter, year, or custom date range, use Steps 2–4 below.
+This returns audited actuals (booked + adjusted bridge, top movers, unusual charges), statement tie-outs & missing prior months, duplicate/tagged-trial-trap/price-increase/fee/reimbursement checks, annual plan variance (`planned_spike` vs `over_est`, guardrails, year-end outlook), 60-day cash forecast + lumpy bills + insurance/Vested Interest dates, and idle checking cash in one deterministic call — replacing Steps 2 and 4 below (still fetch Step 3 year-ago comparison when useful, and apply Steps 5–6). In its `audit`, `trial_traps` lists only series the household tagged `trial-trap` (absent doesn't mean none exist), and `subscriptions_changed` covers any new or stopped repeating charge, bills included. For an in-progress month, week, quarter, year, or custom date range, use Steps 2–4 below.
 
 ### 2. Fetch the period summary with prior-period compare
 ```json
@@ -61,10 +61,10 @@ Lead with the answer. Tables for numbers, prose for context. Skip categories wit
 
 **Always cover:**
 - **Headline:** money in, money out, what's left. Dollars, not just percent. "What's left" is the summary's `net`, which is `income − expenses`. Don't use `net_cash_flow` for it: that is money in minus money out across all accounts, so it also counts transfers, investments and financing and can be far from income − spending. If you show it, say what it is ("across all your accounts, after moves to savings and investments"), and never say "spent more than came in" about it.
-- **Counts match the list.** Any "N cards" / "N new subscriptions" in the text is the number of items you actually list or the rows in the response — count them, don't estimate.
+- **Counts match the list.** Any "N cards" / "N new repeating charges" in the text is the number of items you actually list or the rows in the response — count them, don't estimate.
 - **vs. prior period:** dollar AND percent change — but **suppress the percent** when `|vs_prior.pct| > ~1000%` or the prior period was tiny/partial. The math is meaningless. Describe qualitatively instead ("March had a one-off $50K deposit; April returned to baseline").
 - **vs. last year:** only if step 3 produced usable data. Otherwise skip silently.
-- **Anomalies + recurring bills.** Unusual transactions. For subscriptions, read `{ "subscriptions": true }` rather than re-deriving them: `looks_new` items whose `first` falls in the recap period, items whose `price.since` falls in it, and `stopped`.
+- **Anomalies + recurring bills.** Unusual transactions. For new, repriced and stopped charges, read `{ "subscriptions": true }` rather than re-deriving them: `looks_new` items whose `first` falls in the recap period, items whose `price.since` falls in it, and `stopped`. It lists every repeating charge, rent and utilities included (`scope: "repeating_charges"`), so say "repeating charge" or name the bill. Call one a subscription only when its `tags` include `subscription` or it plainly is one (Netflix, a gym), and never report `total` as subscription spending.
 - **Account balances.**
 
 **Lead with this — don't bury it — when it applies:**
