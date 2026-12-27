@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.3 (2026-12-27)
+
+Skill calls match Cashflow's current tool contract (cashflow `#4725`):
+
+- insurance: `query` takes `asset` at the top level, not inside `filter`; use `investments { assets }` only when that preview tool is listed
+- frameworks (Ramsey): steps 5 and 6 work without the preview `investments` tool
+- taxes: drop the fallback to the deprecated `admin { entity: "document" }`; refresh the connector instead
+
 ## 0.9.2 (2026-12-26)
 
 Cashflow's `{ subscriptions: true }` now lists every repeating charge neutrally (`scope: "repeating_charges"`, cashflow `#4514`) and no longer decides what is a subscription or trial trap:
