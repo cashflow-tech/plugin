@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.5 (2026-12-30)
+
+- tidy: new phase for a business owner's own company showing up as the merchant on outgoing payments. It spots likely names in the bank memo, asks whether the business is theirs, then previews and saves rules. Payment platforms, transfers to the company and people's names are left alone.
+
 ## 0.9.4 (2026-12-30)
 
 Fix calls in live skills that Cashflow refused or answered in the wrong order (`#54`):
