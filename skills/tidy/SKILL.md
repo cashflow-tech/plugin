@@ -51,11 +51,11 @@ Use the period from `$ARGUMENTS` (e.g. "this month", "last 30 days"), or `last_9
 
 Start with the highest-value uncategorized transactions — they have the most impact on accuracy.
 
-1. **Fetch top uncategorized expenses by amount.** Run two queries — one for transactions whose category is null, and one for transactions sitting in the catch-all `Uncategorized` group (e.g. `Other Expense`, the Plaid-fallback bucket). Both are functionally untriaged; merge the results and work the top 10 by amount.
+1. **Fetch top uncategorized expenses by amount.** Run two queries — one for transactions whose category is null, and one for transactions sitting in the catch-all `Uncategorized` group (e.g. `Other Expense`, the Plaid-fallback bucket). Both are functionally untriaged; merge the results and work the top 10 by amount. Amounts are signed, so `"sort": "amount"` puts the largest expenses first (`"-amount"` would put refunds first).
 
    ```json
-   query { "detail": true, "is_uncategorized": true, "type": "expense", "period": "<period>", "limit": 10, "sort": "-amount" }
-   query { "detail": true, "group": "Uncategorized", "type": "expense", "period": "<period>", "limit": 10, "sort": "-amount" }
+   query { "detail": true, "is_uncategorized": true, "type": "expense", "period": "<period>", "limit": 10, "sort": "amount" }
+   query { "detail": true, "group": "Uncategorized", "type": "expense", "period": "<period>", "limit": 10, "sort": "amount" }
    ```
 
    In current production data, the first query almost always returns 0 — Plaid auto-routes anything without a category to `Uncategorized | Other Expense`, which only the second query sees.
@@ -70,16 +70,24 @@ Start with the highest-value uncategorized transactions — they have the most i
 4. **Apply fixes:**
    - For recurring merchants (appears more than once, or clearly a subscription/bill): create a rule
      ```json
-     admin { "entity": "rule", "action": "preview", "conditions": { "description_pattern": "<pattern>" }, "actions": { "category_name": "<category>", "party_name": "<party>" } }
+     admin { "entity": "rule", "action": "preview", "description_pattern": "<pattern>", "set_category_name": "<category>", "set_party_name": "<party>" }
      ```
-     Show match count, then create if confirmed. After creating rules, apply them retroactively:
+     Show match count. If confirmed, create it with the same fields plus the `token` the preview returned (a create without it, or with changed fields, is refused):
+     ```json
+     admin { "entity": "rule", "action": "create", "description_pattern": "<pattern>", "set_category_name": "<category>", "set_party_name": "<party>", "token": "<token from preview>" }
+     ```
+     After creating rules, apply them retroactively:
      ```json
      annotate { "action": "apply_rules", "rule_ids": ["<new-rule-id-1>", "<new-rule-id-2>"] }
      ```
-   - For one-offs: annotate directly (use `start`/`end` to scope to the tidy period)
+   - For one-offs: annotate the transaction ids from the detail rows. One call sets both category and party:
      ```json
-     annotate { "action": "categorize", "filter": { "search": "<pattern>", "start": "<period-start>", "end": "<period-end>" }, "category_name": "<category>" }
-     annotate { "action": "set_party", "filter": { "search": "<pattern>", "start": "<period-start>", "end": "<period-end>" }, "party_name": "<party>" }
+     annotate { "action": "categorize", "transaction_ids": ["<transaction-id>"], "category_name": "<category>", "party_name": "<party>" }
+     ```
+   - To target by filter instead, preview first (use `start`/`end` to scope to the tidy period). Check the matched transactions, then send the same call with the returned `token` in place of `preview`. A filter write without the token is refused:
+     ```json
+     annotate { "action": "categorize", "filter": { "search": "<pattern>", "start": "<period-start>", "end": "<period-end>" }, "category_name": "<category>", "party_name": "<party>", "preview": true }
+     annotate { "action": "categorize", "filter": { "search": "<pattern>", "start": "<period-start>", "end": "<period-end>" }, "category_name": "<category>", "party_name": "<party>", "token": "<token from preview>" }
      ```
 
 ### Phase 2: Audit top expense categories
@@ -109,6 +117,8 @@ Review the most populated expense categories for miscategorized or messy transac
    - For one-offs: annotate directly
    - For name cleanup: use `set_party` to fix the canonical name
 
+   Use the same preview and token steps as in Phase 1.
+
 ### Phase 3: Clean up clusters
 
 Use the built-in cluster detection to consolidate duplicate merchant names.
@@ -128,9 +138,13 @@ Use the built-in cluster detection to consolidate duplicate merchant names.
 
 13. **Preview and create rules** for confirmed clusters:
     ```json
-    admin { "entity": "rule", "action": "preview", "conditions": { "description_pattern": "<pattern>" }, "actions": { "category_name": "<category>", "party_name": "<canonical_name>" } }
+    admin { "entity": "rule", "action": "preview", "description_pattern": "<pattern>", "set_category_name": "<category>", "set_party_name": "<canonical_name>" }
     ```
-    Show match count, then create if confirmed. After creating rules, apply them retroactively:
+    Show match count. If confirmed, create it with the same fields plus the preview's `token`:
+    ```json
+    admin { "entity": "rule", "action": "create", "description_pattern": "<pattern>", "set_category_name": "<category>", "set_party_name": "<canonical_name>", "token": "<token from preview>" }
+    ```
+    After creating rules, apply them retroactively:
     ```json
     annotate { "action": "apply_rules", "rule_ids": ["<new-rule-id-1>", "<new-rule-id-2>"] }
     ```
@@ -141,9 +155,10 @@ Use the built-in cluster detection to consolidate duplicate merchant names.
 
 15. **Report remaining work:**
     ```json
-    query { "detail": true, "is_uncategorized": true, "period": "<period>", "limit": 1 }
+    query { "detail": true, "is_uncategorized": true, "period": "<period>", "limit": 1, "count": true }
+    query { "detail": true, "category": "Other Expense", "period": "<period>", "limit": 1, "count": true }
     ```
-    Report the remaining uncategorized count from the response metadata. If there's more to do, suggest running `/tidy` again.
+    `matched` in each response is its total. Report the two added together; these two never overlap (`"group": "Uncategorized"` would count some transactions twice). If there's more to do, suggest running `/tidy` again.
 
 ## Arguments
 

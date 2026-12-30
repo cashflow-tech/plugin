@@ -246,19 +246,19 @@ Scan for:
 - **Lottery**: "LOTTERY" in party name
 - **Daily fantasy / prediction markets**: Underdog, Kalshi, PredictIt, Polymarket
 
-For frequent small buys (e.g., $5 lottery tickets), also scan top 50 by count:
+Frequent small buys (e.g., $5 lottery tickets) can fall below the top 50 by amount, so also run one keyword scan:
 
 ```json
 {
   "period": "trailing_12m",
   "by": ["party"],
   "type": "expense",
-  "top": 50,
-  "sort": "n"
+  "search": "lottery | lotto | casino | sportsbook",
+  "top": 50
 }
 ```
 
-If both top-50 scans are clean, stop (no extra keyword searches).
+If both scans are clean, stop (no further keyword searches).
 
 **If gambling activity is confirmed**, check escalation/clustering across all gambling parties:
 - **Last 90 days vs prior 90 days** (escalation)
@@ -278,10 +278,10 @@ Summary mode returns `anomalies` (`large_unusual`, `large_new_merchant`, `price_
 { "period": "last_30d", "type": "expense" }
 ```
 
-For duplicate purchases (not recurring `twice` from section 1), pull recent detail rows sorted by amount:
+For duplicate purchases (not recurring `twice` from section 1), pull recent detail rows, largest expenses first (amounts are signed, so that is `amount`, not `-amount`):
 
 ```json
-{ "detail": true, "period": "last_30d", "type": "expense", "sort": "-amount", "limit": 100 }
+{ "detail": true, "period": "last_30d", "type": "expense", "sort": "amount", "limit": 100 }
 ```
 
 Flag:

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.4 (2026-12-30)
+
+Fix calls in live skills that Cashflow refused or answered in the wrong order (`#54`):
+
+- tidy, trips, leaks: sort by `amount`, not `-amount`, to get the largest expenses first; amounts are signed, so `-amount` returned refunds first
+- tidy: rule previews use flat fields (`description_pattern`, `set_category_name`, `set_party_name`), and creating the rule passes the preview's `token`
+- tidy: one-off fixes target transaction ids; filter-targeted `annotate` calls preview first and pass the `token`
+- tidy: the remaining count asks for `count` and includes `Other Expense`, where untriaged charges usually sit
+- leaks: replace the by-count gambling scan (`sort: "n"` is not a valid sort) with one keyword scan
+- cards: use `last_90d`; `trailing_3m` is not a valid period
+- marketplace.json carries the plugin version
+- CI checks JSON files, version parity, skill frontmatter and known-bad call patterns on every pull request
+
 ## 0.9.3 (2026-12-27)
 
 Skill calls match Cashflow's current tool contract (cashflow `#4725`):
