@@ -83,7 +83,7 @@ Either way, **don't query tags one at a time** to fill the inventory. A trip rec
 ### 2. Pull travel transactions
 
 ```json
-query { "detail": true, "group": "Travel", "period": "last_90d", "sort": "-amount", "limit": 100 }
+query { "detail": true, "group": "Travel", "period": "last_90d", "sort": "amount", "limit": 100 }
 ```
 
 If `$ARGUMENTS` contains a time period, use that instead of `last_90d`. Paginate with `cursor`, one page at a time, until all transactions are fetched. If there are no travel transactions in the window, say so and ask whether to look further back — don't widen the period or try other groups on your own.
@@ -144,7 +144,7 @@ The user corrects, confirms, renames, or regroups in one pass. This is where all
 Apply tags based on the user-approved grouping:
 
 ```json
-annotate { "action": "tag", "transaction_ids": ["<id1>", "<id2>", ...], "tag_name": "Maui Dec 2024" }
+annotate { "action": "tag", "transaction_ids": ["<id1>", "<id2>"], "tag_name": "Maui Dec 2024" }
 ```
 
 Tag in bulk per trip — not one transaction at a time. Send at most 3 tag calls in one message.
@@ -174,7 +174,7 @@ Ask: "Want me to look for dining, rideshare, or other expenses during your trip 
 ## Key Rules
 
 - **Query budget**: Never one cashflow call per tag or trip — see "Query budget" above.
-- **Biggest first**: `-amount` sort means anchors (flights, hotels) come first and define trips for smaller charges later.
+- **Biggest first**: `"sort": "amount"` (signed, so the largest expenses come first) means anchors (flights, hotels) come first and define trips for smaller charges later.
 - **Batch human input**: Do all research silently, then present the full grouping for review. Don't ask about each transaction individually.
 - **Email is the best source**: Confirmation emails convert booking dates into actual travel dates and destinations.
 - **Subagents for email reads**: Search in the main agent, read in a subagent. Confirmation emails are huge.

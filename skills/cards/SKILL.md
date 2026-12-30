@@ -18,7 +18,7 @@ Most people leave 1-3% on the table by swiping the wrong card. A person spending
 Before any rewards math, check the user's interest cost on their cards:
 
 ```json
-query { "period": "trailing_3m", "category": "Interest Charges", "by": ["account"] }
+query { "period": "last_90d", "category": "Interest Charges", "by": ["account"] }
 ```
 
 If any card has interest charges in the trailing 3 months, **stop the rewards workflow and lead with that.** A revolver paying ~22% APR on a $5k balance owes ~$1,100/yr in interest — no card swap recommendation can save more than that, so optimizing rewards while carrying a balance is rearranging deck chairs. Frame it as: "You're paying ~$X/mo in interest, which dwarfs anything I can save you on rewards. The right next step is `/debt`, not `/cards`. Want to switch?"
