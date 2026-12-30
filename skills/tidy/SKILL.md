@@ -1,6 +1,6 @@
 ---
 name: tidy
-description: Incrementally categorize uncategorized transactions, fix miscategorized items, consolidate duplicate merchant names, and create rules for recurring merchants. Triggered by "tidy up", "clean up transactions", "categorize uncategorized", "organize my transactions", "fix categories", "clean up merchants". Use this skill whenever the user wants to improve their transaction data quality — even if they just say something like "my transactions are messy" or "lots of uncategorized stuff."
+description: Incrementally categorize uncategorized transactions, fix miscategorized items, consolidate duplicate merchant names, spot the user's own business showing up as a merchant, and create rules for recurring merchants. Triggered by "tidy up", "clean up transactions", "categorize uncategorized", "organize my transactions", "fix categories", "clean up merchants", "my own company shows up as a merchant", "business payments filed wrong". Use this skill whenever the user wants to improve their transaction data quality — even if they just say something like "my transactions are messy" or "lots of uncategorized stuff."
 ---
 
 # Tidy Up Transactions
@@ -42,6 +42,7 @@ This skill is designed to run repeatedly. On subsequent runs:
 - **Phase 1**: Only uncategorized transactions without rules are shown — prior runs' work is already applied.
 - **Phase 2**: Skip categories where all top parties already have rules (check with `admin { "entity": "rule", "action": "list" }` and compare party names). Focus on parties without rule coverage.
 - **Phase 3**: Skip clusters where a rule already covers the canonical name. Focus on new or unresolved clusters.
+- **Phase 4**: Skip payments a rule already covers. If the user said a name isn't their business, don't ask again in this conversation.
 
 ## Workflow
 
@@ -149,11 +150,48 @@ Use the built-in cluster detection to consolidate duplicate merchant names.
     annotate { "action": "apply_rules", "rule_ids": ["<new-rule-id-1>", "<new-rule-id-2>"] }
     ```
 
+### Phase 4: The user's own business as a merchant
+
+When someone pays bills from a business account, the bank memo often carries their own company's name, and that name can end up as the merchant. The category is then a guess from the company's name: a medical supply firm's payments look like doctor visits. Only the user can say which company is theirs, so ask before changing anything.
+
+14. **Look for candidates.** Fetch the biggest outgoing payees over a year, and the payments whose memos have a slot for the account holder's name:
+    ```json
+    query { "by": ["party"], "direction": "outflow", "period": "trailing_12m", "top": 50 }
+    query { "detail": true, "search": "ACH PREP ORIGINTN | BUSINESS TO BUSINESS ACH | IND NAME: | INDN: | PAYPAL INST XFER | IAT PAYPAL", "direction": "outflow", "period": "trailing_12m", "limit": 50, "sort": "amount" }
+    ```
+    Read the bank memo (`raw`). A payee is a candidate when either is true:
+    - **Sent by the company itself.** The same company is sender and receiver, or the memo names only that company: `ACH PREP ORIGINTN - ACME SUPPLY INC - FILE 12`, or `ORIG CO NAME:Acme Supply … CO ENTRY DESCR:Settlement … IND NAME:Acme Supply Inc`. The memo doesn't say who was paid.
+    - **Someone else is named first.** The company sits in the account holder's slot and the real payee comes earlier: `BUSINESS TO BUSINESS ACH BANKCARD MTOT DISC 1234 ACME SUPPLY` was paid to Bankcard. The same company at the end of payments to several different payees is the strongest sign.
+
+    These are not candidates:
+    - Payment platforms and well-known merchants. `Jane Doe PURCHASE ST-A1B2C3 RENTREDI` ends in a platform, and a sender matching the receiver also happens on ordinary bills from Rocket Money or Toast.
+    - `Zelle payment to <company>` and other transfers that name the company as the recipient. That may be a real move to the business account. Leave it alone.
+    - A person's name, including the user's.
+
+    No candidates: skip this phase and don't mention it.
+
+15. **Ask first.** For each candidate, show the name, how many payments, the total, the current categories and one example memo. Ask: "Is <company> your own business?" Do nothing for a no or an unsure. For a yes on payments the company sent itself, also ask what they usually pay for (payroll, suppliers, rent passed on to owners). Suggest `Other Business` when it's a mix or they don't know.
+
+16. **Fix the confirmed ones** with rules, using the preview and token steps from Phase 1. Check existing rules first (`admin { "entity": "rule", "action": "list", "search": "<company>" }`) and update one rather than adding a second.
+    - Sent by the company itself: one rule on the fixed part of the memo (`ACH PREP ORIGINTN - <company>`, or `ORIG CO NAME:<company>` as the memo spells it), money out only, category only. The payee is unknown, so don't invent a party name.
+      ```json
+      admin { "entity": "rule", "action": "preview", "description_pattern": "ACH PREP ORIGINTN - <company>", "direction": "outflow", "set_category_name": "Other Business" }
+      ```
+    - Someone else named first: one rule per real payee that repeats. Match the payee's part of the memo, never the company name, which would catch every payee at once.
+      ```json
+      admin { "entity": "rule", "action": "preview", "description_pattern": "BUSINESS TO BUSINESS ACH <payee>", "direction": "outflow", "set_category_name": "<category>", "set_party_name": "<payee>" }
+      ```
+      Fix one-offs by transaction id.
+
+    Read the preview's matches before creating. If it catches a transfer between the user's own accounts or an unrelated payment, narrow the pattern. Then apply the new rules to past payments with `apply_rules`, as in Phase 1. New payments follow the rules from then on.
+
+17. **Say what changed.** Give the number of payments and the dollars that moved, and out of which categories. For payments the company sent itself, say the merchant name still shows the company, because the bank doesn't say who was paid.
+
 ### Wrap up
 
-14. **Summarize** what was done: transactions categorized, rules created, party names cleaned up, clusters consolidated.
+18. **Summarize** what was done: transactions categorized, rules created, party names cleaned up, clusters consolidated, own-business payments fixed.
 
-15. **Report remaining work:**
+19. **Report remaining work:**
     ```json
     query { "detail": true, "is_uncategorized": true, "period": "<period>", "limit": 1, "count": true }
     query { "detail": true, "category": "Other Expense", "period": "<period>", "limit": 1, "count": true }
