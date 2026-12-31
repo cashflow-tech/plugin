@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.6 (2026-12-31)
+
+- tidy: drop the `apply_rules` call after creating a rule. Cashflow already applies a new or updated rule to past transactions and refreshes recurring charges (cashflow `#4985`).
+
 ## 0.9.5 (2026-12-30)
 
 - tidy: new phase for a business owner's own company showing up as the merchant on outgoing payments. It spots likely names in the bank memo, asks whether the business is theirs, then previews and saves rules. Payment platforms, transfers to the company and people's names are left alone.

@@ -77,10 +77,7 @@ Start with the highest-value uncategorized transactions — they have the most i
      ```json
      admin { "entity": "rule", "action": "create", "description_pattern": "<pattern>", "set_category_name": "<category>", "set_party_name": "<party>", "token": "<token from preview>" }
      ```
-     After creating rules, apply them retroactively:
-     ```json
-     annotate { "action": "apply_rules", "rule_ids": ["<new-rule-id-1>", "<new-rule-id-2>"] }
-     ```
+     Creating a rule also applies it to past transactions; `applied` in the response has the counts.
    - For one-offs: annotate the transaction ids from the detail rows. One call sets both category and party:
      ```json
      annotate { "action": "categorize", "transaction_ids": ["<transaction-id>"], "category_name": "<category>", "party_name": "<party>" }
@@ -145,10 +142,7 @@ Use the built-in cluster detection to consolidate duplicate merchant names.
     ```json
     admin { "entity": "rule", "action": "create", "description_pattern": "<pattern>", "set_category_name": "<category>", "set_party_name": "<canonical_name>", "token": "<token from preview>" }
     ```
-    After creating rules, apply them retroactively:
-    ```json
-    annotate { "action": "apply_rules", "rule_ids": ["<new-rule-id-1>", "<new-rule-id-2>"] }
-    ```
+    Creating a rule also applies it to past transactions; `applied` in the response has the counts.
 
 ### Phase 4: The user's own business as a merchant
 
@@ -183,7 +177,7 @@ When someone pays bills from a business account, the bank memo often carries the
       ```
       Fix one-offs by transaction id.
 
-    Read the preview's matches before creating. If it catches a transfer between the user's own accounts or an unrelated payment, narrow the pattern. Then apply the new rules to past payments with `apply_rules`, as in Phase 1. New payments follow the rules from then on.
+    Read the preview's matches before creating. If it catches a transfer between the user's own accounts or an unrelated payment, narrow the pattern. Saving the rule fixes past payments too, and new payments follow it from then on.
 
 17. **Say what changed.** Give the number of payments and the dollars that moved, and out of which categories. For payments the company sent itself, say the merchant name still shows the company, because the bank doesn't say who was paid.
 
