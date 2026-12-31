@@ -34,7 +34,7 @@ This returns audited actuals (booked + adjusted bridge, top movers, unusual char
 ```json
 { "period": "<detected>", "compare": "prior_period", "include": ["accounts"] }
 ```
-(Use `start`/`end` for explicit date ranges.) If the period is still running, use `"compare": "prior_period_elapsed"`, which compares the same number of days. Otherwise ten days of this month are set against all of last month. For a year so far, use `prior_year_elapsed`. Summary always returns `anomalies` and `sources_uses` (with `sources_uses.ratios.savings_rate`); don't ask for them in `include`, which accepts only stats, warnings, accounts, transfers, investments, financing, fi, targets, marks, performance, documents and csv, and rejects anything else. The `accounts` include returns balances only; the cash forecast comes from Step 4.
+(Use `start`/`end` for explicit date ranges.) If the period is still running, use `"compare": "prior_period_elapsed"`, which compares the same number of days. Otherwise ten days of this month are set against all of last month. For a year so far, use `prior_year_elapsed`. Summary always returns `anomalies` and `sources_uses` (with `sources_uses.ratios.savings_rate`); don't ask for them in `include`, which accepts only stats, warnings, accounts, transfers, investments, financing, fi, targets, marks, performance, documents and csv, and rejects anything else. The `accounts` include returns balances only; the cash forecast comes from Step 4's household read.
 
 ### 3. Fetch the year-ago summary, then decide if it's usable
 ```json
@@ -45,8 +45,9 @@ If the response returns `allZeroTotals`, or income+expenses < ~$50, or `sources_
 ### 4. Fetch recurring bills + forecast
 ```json
 { "recurring": true }
+{ "forecast": true, "forecast_days": 30, "forecast_scope": "household" }
 ```
-Returns the bill series, frequency, next expected dates, and 30-day cash forecast (shortfall warnings, projected low balance).
+The first returns the bill series, frequency and next expected dates. Take the cash forecast (shortfall dates, projected low balance) from the second. The forecast inside `recurring` covers only the accounts tagged `bills` when a household has any, so a bill-pay account that gets topped up can look like a shortfall when the household has plenty of cash.
 
 ### 5. Sanity-check before composing
 Look for shapes that mean the headline is wrong:
