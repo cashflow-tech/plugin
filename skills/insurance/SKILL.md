@@ -75,7 +75,7 @@ Lead with the count: "N policies on file, M renew in the next 60 days." Then:
 1. **Policies**, grouped by what they cover: each home and car, then people, then the rest. Carrier, line, how paid, and the current term.
 2. **What pays each one.** From `premiums`: the charges matched over the last 12 months and their total. Say when a match is approximate (derived from the term premium rather than a printed installment).
 3. **Renewals** in the next 60 days, and policies whose last term on file has ended (`gaps` with `term_ended`): the newer page may not be filed yet.
-4. **Premium changes**: from one declarations page to the next, or when the installments stepped at a renewal. State the before, the after and the percent. Never say whether it's high.
+4. **Premium changes**: from one declarations page to the next, or when the installments stepped at a renewal. State the before, the after and the percent. A change with `skips_terms: true` compares pages with one or more terms missing between them, so give the dates of both and say it spans several renewals. Never say whether it's high.
 5. **Loose ends.** `premiums_with_no_policy` (insurance charges no policy on file explains), `no_premium_seen` (a directly paid policy with no matching charge), and `gaps` (a home or car no policy covers, a policy still covering a sold car or someone who left the household).
 
 Present loose ends as **facts about what is on file**, not as advice. "No policy on file covers the lake house" is a fact. "You should insure the lake house" is advice, and this skill never gives it.

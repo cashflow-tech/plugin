@@ -40,7 +40,7 @@ If a promising email result comes back, use a **subagent** (Agent tool) to read 
 
 This skill is designed to run repeatedly. On subsequent runs:
 - **Phase 1**: Only uncategorized transactions without rules are shown — prior runs' work is already applied.
-- **Phase 2**: Skip categories where all top parties already have rules (check with `admin { "entity": "rule", "action": "list" }` and compare party names). Focus on parties without rule coverage.
+- **Phase 2**: Skip categories where all top parties already have rules (check with `admin { "entity": "rule", "action": "list" }` and compare party names; the list comes in pages of 50, so follow `cursor` while `has_more`, or look up one name at a time with `"search": "<party>"`). Focus on parties without rule coverage.
 - **Phase 3**: Skip clusters where a rule already covers the canonical name. Focus on new or unresolved clusters.
 - **Phase 4**: Skip payments a rule already covers. If the user said a name isn't their business, don't ask again in this conversation.
 
@@ -55,11 +55,11 @@ Start with the highest-value uncategorized transactions — they have the most i
 1. **Fetch top uncategorized expenses by amount.** Run two queries — one for transactions whose category is null, and one for transactions sitting in the catch-all `Uncategorized` group (e.g. `Other Expense`, the Plaid-fallback bucket). Both are functionally untriaged; merge the results and work the top 10 by amount. Amounts are signed, so `"sort": "amount"` puts the largest expenses first (`"-amount"` would put refunds first).
 
    ```json
-   query { "detail": true, "is_uncategorized": true, "type": "expense", "period": "<period>", "limit": 10, "sort": "amount" }
+   query { "detail": true, "is_uncategorized": true, "is_pending": false, "type": "expense", "period": "<period>", "limit": 10, "sort": "amount" }
    query { "detail": true, "group": "Uncategorized", "type": "expense", "period": "<period>", "limit": 10, "sort": "amount" }
    ```
 
-   In current production data, the first query almost always returns 0 — Plaid auto-routes anything without a category to `Uncategorized | Other Expense`, which only the second query sees.
+   Pending charges are left out of the first query because most get a category when they post. Either query can come back empty; that doesn't mean the other will.
 
 2. **Research each transaction** using the merchant research steps above. For each, determine:
    - What the merchant/party is
@@ -125,7 +125,7 @@ Use the built-in cluster detection to consolidate duplicate merchant names.
     ```json
     query { "clusters": true, "top": 10 }
     ```
-    Clusters group variant spellings/truncations of the same merchant. Focus on clusters where variants are clearly the same merchant — skip clusters where variants are different businesses.
+    Clusters group variant spellings/truncations of the same merchant. Focus on clusters where variants are clearly the same merchant — skip clusters where variants are different businesses. A shared first word is often all they have in common: Uber and Uber Eats, or Amazon and Prime Video, are separate services with separate categories, and the biggest clusters are often like this.
 
 11. **For each actionable cluster:**
     - Research unknown merchants using the steps above
@@ -187,7 +187,7 @@ When someone pays bills from a business account, the bank memo often carries the
 
 19. **Report remaining work:**
     ```json
-    query { "detail": true, "is_uncategorized": true, "period": "<period>", "limit": 1, "count": true }
+    query { "detail": true, "is_uncategorized": true, "is_pending": false, "period": "<period>", "limit": 1, "count": true }
     query { "detail": true, "category": "Other Expense", "period": "<period>", "limit": 1, "count": true }
     ```
     `matched` in each response is its total. Report the two added together; these two never overlap (`"group": "Uncategorized"` would count some transactions twice). If there's more to do, suggest running `/tidy` again.

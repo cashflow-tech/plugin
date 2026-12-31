@@ -29,11 +29,11 @@ Tax season fails on the missing piece: the K-1 that arrives in September, the br
 query { "tax_packet": true, "year": 2025 }
 ```
 
-The answer has four parts:
+The answer has the four parts below. `forms` can also carry `foreign_accounts` (accounts and holdings outside the US, which a preparer may ask about), and the packet can carry `status: "incomplete"`, which means some figures can't be relied on yet: say what's missing before quoting them.
 
 - **`forms`**: `counts` (received, missing, unconfirmed, not yet due), the `outstanding` expected forms with their issuer and `status`, `k1` and `brokerage` blocks with what is missing, `stale_confirms`, and `needs_review` (income that may carry a form the cash can't name).
-- **`figures`**: the recorded 1099s per holder (`income`, `term_totals`, `retirement`), `gaps` (filed forms not yet recorded, basis-not-reported sales, employer-stock basis to adjust in `gaps.equity_basis`), and `private_exits` (private positions that ended this year, which no 1099 reports).
-- **`payments`**: what was paid to tax authorities in the calendar year, refunds, the net, and `next_january`: payments made in January of the next year. A fourth-quarter estimate paid in January belongs to this tax year, and dates alone can't tell. Ask them.
+- **`figures`**: the recorded 1099s per holder (`income`, `term_totals`, `retirement`), `gaps` (filed forms not yet recorded, basis-not-reported sales, employer-stock basis to adjust in `gaps.equity_basis`), `compensation_equity` (vest and exercise records), and `private_exits` (private positions that ended this year, which no 1099 reports).
+- **`payments`**: what was paid to tax authorities in the calendar year (`paid`), payments shown by filed tax records but not matched to the bank feed (`on_record`, with `could_be_same` on possible duplicates), refunds, the net, and `next_january`: payments made in January of the next year. A fourth-quarter estimate paid in January belongs to this tax year, and dates alone can't tell. Ask them.
 - **`next`**: one line per kind of open item, with the call that moves it. This is the to-do list. Work from it.
 
 **If the response has no `next` field** (an older connector without the packet), make the three reads it composes instead, in one message:
@@ -56,10 +56,10 @@ Lead with the count that matters: "N forms still outstanding, M items for your p
 2. **On file but unconfirmed.** Forms whose filed document a title can't name, with the `candidates` the checklist suggests. Ask which document answers which form, in one question for all of them.
 3. **What the 1099s say.** Per holder: dividends, interest, short- and long-term gain, retirement distributions. These are the figures as printed, never a tax.
 4. **For the preparer.** Every `gaps` entry and every `private_exits` row, in plain words: "The 1099-B shows a $0 basis for 120 shares of your employer's stock sold in March. Your preparer adjusts that on Form 8949." Private exits: what was paid in, what came back, and whether a K-1 should cover it.
-5. **Paid so far.** Total paid and refunded for the year, then `next_january` with the question about Q4. Withholding from paychecks is not in the bank feed, so say the W-2 shows it.
+5. **Paid so far.** Total paid and refunded for the year. If `payments.on_record` is there, show it on its own line: those payments are not in `paid`, so `paid` alone understates the year. Don't add the two when `could_be_same` flags an overlap; ask. Then `next_january` with the question about Q4. Withholding from paychecks is not in the bank feed, so say the W-2 shows it.
 6. **May carry a form.** `needs_review` income, as questions, not conclusions.
 
-Never present the expected forms as the complete list. The checklist is built from the cash, and it names what it can't see (`cannot_see`). Say so once.
+Never present the expected forms as the complete list. The checklist is built from the cash, so it misses forms no visible money points to. The packet doesn't list those blind spots; `query { "tax_documents": true, "year": 2025 }` does, in `cannot_see`. Say so once.
 
 ### 3. Close what can be closed now
 

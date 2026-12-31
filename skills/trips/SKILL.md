@@ -43,6 +43,8 @@ Transaction dates are often **booking dates**, not travel dates. A hotel booked 
 - **Location in raw description** — country codes (NZL, EGY, GRC), city names, state abbreviations
 - **Activity type** — airport parking, in-flight wifi, and on-site charges (restaurants, gift shops) are same-day; flights, hotels, and rentals are often booked weeks ahead
 
+**A charge near one trip can belong to a later one.** Hotels often take a deposit at booking and the rest weeks or months before the stay, and big events (graduations, weddings, holidays) are booked far ahead. Before you match a hotel, flight or rental by its charge date, look for its confirmation and use the stay or travel dates in it. Two charges of about the same amount at one hotel are often the two halves of one booking: add them and compare with the confirmation's total. If you can't find a confirmation, list the charge as unresolved, not as part of the nearest trip.
+
 Airline names are **not** destination signals — Alaska Airlines flies everywhere, not just Alaska.
 
 ## Domain knowledge
@@ -102,7 +104,7 @@ For each transaction:
 
 **If a refund** (positive amount) — pair it with the original charge.
 
-**If already tagged** — its trip is already in the inventory from Step 1. No lookup needed.
+**If already tagged with a trip** — that trip is in the inventory from Step 1. No lookup needed. A tag that isn't a trip (`reimbursable`, `refund`, `paypal`, a review marker such as `travel-needs-review`) doesn't count: treat the charge as untagged.
 
 **If untagged** — identify the trip:
 

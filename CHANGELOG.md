@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.8 (2026-12-31)
+
+Fixes from running every skill against a live account:
+
+- drift: read the adjusted view as well and say which one the headline uses; use the `vs_prior` fields Cashflow returns (`prior`, `chg`, `pct`); don't quote a percent change from a negative or near-zero figure; tell lumpy income apart from a real pay drop
+- burnrate: drop the `recurring` prior-period comparison, which Cashflow ignores, and report changes from `subscriptions`; forecast the whole household, not only accounts tagged `bills`
+- frameworks, debt: stop suggesting `exclude_tag: ["one-time"]` on its own, which can drop one-off income and keep the spending it paid for
+- plan: handle a target year that already has a plan; say how much tagged trip and project spending is inside the proposed base; offer `suggested_tax_items`
+- tidy: leave pending charges out of the uncategorized lists and count; page the rule list; warn that many large clusters are different businesses
+- trips: check a hotel, flight or rental's confirmation before matching it by charge date, since it may be a deposit for a later trip; a tag that isn't a trip no longer counts as already tagged
+- taxes: show `payments.on_record` beside `paid`; get `cannot_see` from `tax_documents`; mention `foreign_accounts`, `compensation_equity` and an incomplete `status`
+- insurance: say when a premium change spans several renewals (`skips_terms`)
+- recap: compare a running period with the same number of days (`prior_period_elapsed`); the forecast comes from `recurring`, not `accounts`; add related charges together before deciding what is a one-off
+- cards, leaks: use category names that exist (`Rental Car`, `Streaming`; foreign transaction fees are in `Bank Fees`)
+- enveloping: judge an existing bill account by its own inflow and outflow; explain why the per-check sweep and the share of take-home differ
+- setup: page the rule list
+- setup, enveloping: generic names in the examples
+
 ## 0.9.7 (2026-12-31)
 
 - setup: run `apply_rules` only after creating more than one rule, and say why. Creating a rule already applies it, but rules created in parallel can miss each other when they match the same transactions.

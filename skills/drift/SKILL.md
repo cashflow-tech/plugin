@@ -36,7 +36,10 @@ Default to trailing-12 vs prior-12. Same-period-last-year is the canonical compa
 
 ```json
 { "period": "trailing_12m", "compare": "prior_year" }
+{ "period": "trailing_12m", "compare": "prior_year", "view": "adjusted" }
 ```
+
+The second read applies the reporting adjustments the household has saved (an expense moved to the year it belongs to, a bill paid from an account that isn't connected). If the two agree, there are no adjustments that matter here: carry on with the first. If they differ, use the adjusted figures for the headline, the group table and the drift gap, and say so in one line with the as-booked gap beside it. Never mix the two views in one calculation.
 
 This returns income, expenses, `net` (income − expenses) and `net_cash_flow` (money in minus money out across all accounts), and a `vs_prior` block with a `{ chg, pct }` entry for each. Also returns `sources_uses.ratios.savings_rate` for the trailing-12 window (always on; don't pass `include: ["ratios"]`, which the server rejects).
 
@@ -47,13 +50,15 @@ Bow out if any of these hold:
 
 In either case, tell the user how thin the history is and bow out: "I need at least a year of real activity in both windows. Come back when there's more." Don't compute a drift gap on a baseline that small — the percentages will mislead.
 
+A percent change from a negative or near-zero prior figure means nothing (this happens most with `net`, which can swing from −$2,000 to +$40,000). Give the two dollar amounts instead.
+
 ### Step 2: Pull per-group expense changes
 
 ```json
 { "period": "trailing_12m", "compare": "prior_year", "by": ["group"], "type": "expense", "top": 30 }
 ```
 
-Each group result has its own `vs_prior: {abs, pct}` showing the year-over-year change.
+Add `"view": "adjusted"` if Step 1 settled on the adjusted figures. Each group result has its own `vs_prior: { prior, chg, pct }`: last year's amount, the dollar change and the percent change.
 
 Before going further, scan the response for two data-shape problems that make drift math unreliable:
 
@@ -71,8 +76,9 @@ Before going further, scan the response for two data-shape problems that make dr
 
 The headline depends on the shape:
 
-- **Income dropped >10%** — drift isn't the right frame. Acknowledge: "Income is down X% from last year. Let's talk runway, not drift." Suggest `recap` or `burnrate`. Stop here.
-- **Drift gap < −3 pp** — the user moved the other way *on the gap*. Before declaring this a win, check `sources_uses.ratios.savings_rate` and `vs_prior.net.pct`. If savings rate is still negative, or what's left after spending (`net`) dropped year over year, the negative gap is misleading — they're moving slower toward the cliff but still moving toward it. Lead with the savings-rate problem first, *then* show the picture and call out where the apparent gain came from. Often one big change: paid off a car, downsized housing, sold a business, one-time event ended.
+- **Income dropped >10%, and it's lumpy** — check this before the next branch. Bonuses, equity sales, distributions and business income land unevenly, so one big payment last year can make a normal year look like a pay cut. Compare regular pay (`query { "paychecks": true }`) and see which income sources moved (`query { "by": ["party"], "type": "income", "period": "trailing_12m", "compare": "prior_year", "top": 10 }`). If the drop comes from irregular income while regular pay held up, say that, skip the drift-gap headline (its income side is noise), and carry on from Step 5 with what happened to spending.
+- **Income dropped >10%, and regular pay fell too** — drift isn't the right frame. Acknowledge: "Income is down X% from last year. Let's talk runway, not drift." Suggest `recap` or `burnrate`. Stop here.
+- **Drift gap < −3 pp** — the user moved the other way *on the gap*. Before declaring this a win, check `sources_uses.ratios.savings_rate` and `vs_prior.net` (compare `prior` with the current figure). If savings rate is still negative, or what's left after spending (`net`) dropped year over year, the negative gap is misleading — they're moving slower toward the cliff but still moving toward it. Lead with the savings-rate problem first, *then* show the picture and call out where the apparent gain came from. Often one big change: paid off a car, downsized housing, sold a business, one-time event ended.
 - **|drift gap| ≤ 3 pp** — pacing. Say so plainly. "You're keeping up with income." Then show the categories that moved most regardless, in case anything is surprising.
 - **Drift gap > +3 pp** — the headline drift case. Lead with the number: "Expenses up X%. Income up Y%. Gap: Z percentage points."
 
