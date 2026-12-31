@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.9 (2026-12-31)
+
+Fixes from running the 0.9.8 skills against a live account:
+
+- drift: when income and spending grow together, check the savings rate before saying someone is keeping up with income
+- plan: on a rolled-forward draft, read `carried_event_overlap` and the dropped events in `notes`, since `candidate_tag_events` isn't returned there
+- recap: take the 30-day cash forecast from the household forecast, not from `recurring`, which covers only accounts tagged `bills` when there are any
+
 ## 0.9.8 (2026-12-31)
 
 Fixes from running every skill against a live account:
