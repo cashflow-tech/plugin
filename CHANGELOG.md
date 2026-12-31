@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.7 (2026-12-31)
+
+- setup: run `apply_rules` only after creating more than one rule, and say why. Creating a rule already applies it, but rules created in parallel can miss each other when they match the same transactions.
+
 ## 0.9.6 (2026-12-31)
 
 - tidy: drop the `apply_rules` call after creating a rule. Cashflow already applies a new or updated rule to past transactions and refreshes recurring charges (cashflow `#4985`).

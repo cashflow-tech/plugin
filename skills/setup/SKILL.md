@@ -105,7 +105,7 @@ For whatever subset they confirmed:
 
 1. Issue all `admin rule preview` calls in a **single parallel batch**. Show the previews together.
 2. If match counts look sane, call `admin rule create` for the batch in **one parallel turn**.
-3. Run `annotate { "action": "apply_rules", "rule_ids": [...] }` once with all new rule IDs.
+3. If you created more than one rule, run `annotate { "action": "apply_rules", "rule_ids": [...] }` once with all new rule IDs. Creating a rule already applies it to past transactions, but rules created in parallel can miss each other. This pass settles transactions that match more than one, such as a catch-all and an account-specific override. Skip it for a single rule.
 4. Issue all `admin account rename` calls in a **single parallel batch**.
 
 Never preview-then-create one at a time. If a preview returns a count that's wildly different from what you described in Step 2, stop and tell the user before creating anything.
