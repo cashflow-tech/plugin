@@ -63,7 +63,7 @@ Note: many users already pay streaming/subs out of their bill-pay account becaus
 
 **When `monthly_avg` is zero but `irregular_income_90d` is non-zero**, the recurring detector didn't catch the user's actual income. Common patterns: 1099 / freelance with varying amounts, native-corp or pension dividends, cash or check deposits, and gig platforms (DoorDash, Uber) paying out at variable cadences. Don't fabricate a sweep number against unknown income — instead, surface what you see (`"~$X/mo of inflow over 90d that isn't categorized as a paycheck"`) and ask the user to confirm before running the math. The same applies when `monthly_avg` is suspiciously small (a $0.07 "Interest Earned" stream is not a paycheck).
 
-**Monthly figures for the share of take-home** — `recurring.totals.monthly_expenses` (already normalized to a month, live series only) against `paychecks.totals.monthly_avg`. State the share as a fact: "bills take about W% of take-home." Don't grade it; a target range belongs to a framework.
+**Monthly figures for the share of take-home** — `recurring.totals.monthly_expenses` (already normalized to a month, live series only) against `paychecks.totals.monthly_avg`. State the share as a fact: "bills take about W% of take-home." This isn't the sweep times the number of checks: the sweep also sets money aside for annual and other infrequent bills, and it counts only the bills due from the planned checks. If you show both, say what each covers, and don't work out one from the other. Don't grade it; a target range belongs to a framework.
 
 **A cushion on top of the sweep is a judgment call.** Ask whether they want one and how much. Variable income makes a slow week more likely to leave the bill account short, so say that plainly when `irregular_income_90d` is material, and let the user size it. If they follow a framework, the `frameworks` skill has that lens's view.
 
@@ -78,7 +78,7 @@ From the flows query and the `acct` field on each recurring series, look for the
 
 Name each account by its function, not just its label. "Bill Pay" might literally be called "Bill Pay" or it might be called "Joint Checking" or "BoA Advantage 1234" — what matters is what it does.
 
-When two earners contribute to one hub at different cadences (Adam biweekly, Mary semimonthly is a real example), inflow lands unevenly across months — some months get an extra Adam pull. Worth flagging if the hub balance ever runs thin, harmless otherwise.
+When two earners contribute to one hub at different cadences (one biweekly, the other semimonthly), inflow lands unevenly across months — some months get an extra biweekly pull. Worth flagging if the hub balance ever runs thin, harmless otherwise.
 
 ### Step 4: Present the plan
 
@@ -90,11 +90,13 @@ Lead with the headline number. Two shapes depending on what you found:
 > You don't have a bill pay account today. The simplest setup: open a second checking account at your existing bank (same login, no new app), set up an automatic transfer the day after payday for $Z, then move every bill autopay to draft from the new account.
 
 **System exists:**
-> You're already running a bill pay setup — **\<Account Name\>** is the hub. \<Funded by X from \<source\>, Y from \<source\>\>. Recurring outflow is **$X/mo** (**W%** of your $Y/mo take-home), so the hub is \<over/under/right\>-funded by **$Z/mo** on the recurring view.
+> You're already running a bill pay setup — **\<Account Name\>** is the hub. \<Funded by X from \<source\>, Y from \<source\>\>. About **$X/mo** goes in and **$Y/mo** goes out of it, so it is \<gaining/losing/holding steady\> by **$Z/mo**.
 >
 > [If sweep is too low: name the gap, suggest a new amount.]
 > [If sweep looks high but the hub balance is still flat: non-recurring stuff (variable bills, anomalies) is consuming the apparent surplus — the system is matching real outflow even if recurring sums don't show it. Reconcile against the actual current balance before recommending a change.]
 > [If amount is right: say so plainly. Don't manufacture work.]
+
+Take $X and $Y from the hub's own row in `account_summary` (90 days ÷ 3), not from `recurring.totals`: the household's recurring total includes bills paid from cards and other accounts, so it makes a well-funded hub look short.
 
 **Fixed-income or very-low-income (single SSI/SSA stream, take-home under ~$2k/mo):**
 

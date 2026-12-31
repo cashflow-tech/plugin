@@ -29,7 +29,7 @@ Run all eight sections in order. Each is independent — omit any section that r
 
 (via `admin`). Cache the result and look for categories matching:
 
-- Fees / Bank Fees / Bank Charges / ATM Fees / Foreign Transaction Fees / Late Fees / Service Charges
+- Fees / Bank Fees / Bank Charges / ATM Fees / Late Fees / Service Charges
 - Interest Charges / Finance Charges / Interest Expense
 - Gambling
 - BNPL & Installments / Cash Advance
@@ -101,7 +101,7 @@ From step 0's fee categories, run one grouped query:
 {
   "period": "trailing_12m",
   "by": ["category"],
-  "category": ["Bank Fees", "ATM Fees", "Foreign Transaction Fees", "Late Fees"],
+  "category": ["Bank Fees", "ATM Fees", "Late Fees"],
   "include": ["accounts"]
 }
 ```
@@ -114,9 +114,12 @@ From step 0's fee categories, run one grouped query:
 {
   "period": "trailing_12m",
   "by": ["account"],
-  "category": ["Foreign Transaction Fees"]
+  "category": ["Bank Fees"],
+  "search": "FOREIGN TRANSACTION"
 }
 ```
+
+(Foreign-transaction fees have no category of their own; they sit in `Bank Fees`.)
 
 **Split mixed fee categories by party** (e.g., "Bank Fees" combining maintenance, wire, and foreign-tx fees):
 

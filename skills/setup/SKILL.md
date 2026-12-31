@@ -21,7 +21,7 @@ Issue all seven in a **single tool-use turn (parallel calls)**:
 - `query { "recurring": true }`
 - `query { "by": ["group"], "type": "expense", "period": "last_90d", "top": 15 }`
 - `query { "by": ["group"], "granularity": "monthly", "periods": 1, "type": "pnl", "nest": { "by": "party", "top": 5 } }` — current-month P&L with the top 5 parties expanded inside each group, so you can see what's actually driving each bucket without a follow-up call.
-- `admin { "entity": "rule", "action": "list" }`
+- `admin { "entity": "rule", "action": "list" }` — the first 50 rules; if `has_more` is true, follow `cursor` before saying what isn't covered
 
 If existing rules already cover the obvious gaps, focus the rest of the pass on what's still rough.
 
@@ -47,7 +47,7 @@ Cover, in plain prose:
 
 Cover the regular money in and out:
 
-- Anything that looks like a paycheck — name the employer and the rough amount, then check the framing fits ("looks like a Trucker Huss paycheck twice a month — is that the right way to think about it?"). If the money coming in is irregular (one-off deposits, transfers in, advances), say so without trying to call it a paycheck.
+- Anything that looks like a paycheck — name the employer and the rough amount, then check the framing fits ("looks like an Acme Corp paycheck twice a month — is that the right way to think about it?"). If the money coming in is irregular (one-off deposits, transfers in, advances), say so without trying to call it a paycheck.
 - Anything that looks like rent or mortgage — the biggest regular Housing charge, or a large regular outflow that looks housing-shaped but isn't categorized. Flag it if Housing is empty.
 - **Cash advances, BNPL, and short-term loans** (Brigit, Cleo, Dave, Klover, FloatMe, MoneyLion, Earnin, MyPay, Klarna, Affirm, Afterpay, Spotloan, etc.) — if you see *any* activity here, name it. These flows often distort the bigger picture: an advance reads as income but isn't really earned money, and the repayment reads as expense but isn't really spending. Show how much is cycling in vs out per month. If a single user has multiple cash-advance services running, that's worth saying plainly — not as judgement, but as a fact about cash flow shape.
 - **Peer Payments** (Venmo, Zelle, Cash App, Apple Cash, Chime "Pay Anyone") sit in `Cash & Checks/Peer Payments`, separate from real cash. If the bucket is large, drill into it (use `nest: { by: "party" }` to see who) — the user usually wants to know which friends or freelancers it's flowing to, not just "you spent a lot in cash."
@@ -128,8 +128,8 @@ admin { "entity": "rule", "action": "preview",
 Both directions for each person — typically 4 rules for a two-person household.
 
 **Layer 2 — Account-specific overrides:** When the same description means different things on different accounts. Common cases:
-- Bill Pay funding: "Transfer to Bill Pay" on the source, "Transfer from Adam" on Bill Pay
-- Kid stipends: "Transfer from Bill Pay" on the kid's account, "Transfer to Sophia" on Bill Pay
+- Bill Pay funding: "Transfer to Bill Pay" on the source, "Transfer from <FirstName>" on Bill Pay
+- Kid stipends: "Transfer from Bill Pay" on the kid's account, "Transfer to <KidName>" on Bill Pay
 
 Use `from_acct_id` / `to_acct_id` from the flows query.
 

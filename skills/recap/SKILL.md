@@ -34,7 +34,7 @@ This returns audited actuals (booked + adjusted bridge, top movers, unusual char
 ```json
 { "period": "<detected>", "compare": "prior_period", "include": ["accounts"] }
 ```
-(Use `start`/`end` for explicit date ranges.) Summary always returns `anomalies` and `sources_uses` (with `sources_uses.ratios.savings_rate`); don't ask for them in `include`, which accepts only stats, warnings, accounts, transfers, investments, financing, fi, targets, marks, performance, documents and csv, and rejects anything else. The `accounts` include returns balances and the cash forecast — both load-bearing later.
+(Use `start`/`end` for explicit date ranges.) If the period is still running, use `"compare": "prior_period_elapsed"`, which compares the same number of days. Otherwise ten days of this month are set against all of last month. For a year so far, use `prior_year_elapsed`. Summary always returns `anomalies` and `sources_uses` (with `sources_uses.ratios.savings_rate`); don't ask for them in `include`, which accepts only stats, warnings, accounts, transfers, investments, financing, fi, targets, marks, performance, documents and csv, and rejects anything else. The `accounts` include returns balances only; the cash forecast comes from Step 4.
 
 ### 3. Fetch the year-ago summary, then decide if it's usable
 ```json
@@ -53,7 +53,7 @@ Look for shapes that mean the headline is wrong:
 
 - **Doubled rows.** If transaction count is way higher than expected, or `duplicates[]` is non-empty, fetch detail and check for identical (date, amount, description) pairs. Two Plaid items pointing at the same account, or a load-side dedup gap, can 2x every number. Don't report inflated totals as truth.
 - **Improbably low income.** If headline income is < $50 but expenses are large, OR `top_cats` shows expense rows with negative amounts — real income is probably classified as Peer Payments / Cash & Checks (Zelle from a parent, family support, paycheck-via-P2P). Look at detail; describe what you see, don't report the math literally.
-- **One-off pass-through transactions.** If a single transaction is >25% of period income/expenses, or a large inflow has a matching outflow within ~7 days, treat it as a one-off. Strip it from the headline and call it out separately. Don't let a $50K bonus or a $6M wire dominate the recap of a normal month.
+- **One-off pass-through transactions.** If a single transaction is >25% of period income/expenses, or a large inflow has a matching outflow within ~7 days, treat it as a one-off. Check related charges together too: a tuition bill in two payments, a renovation, or one trip's flights and hotels can each sit under 25% and still be the story once added up (group by `party` or `tag` to see it). Strip it from the headline and call it out separately. Don't let a $50K bonus or a $6M wire dominate the recap of a normal month.
 - **Cash deposits at retailers.** Walgreens / 7-Eleven / branch "Cash Deposit" entries sometimes land in Pharmacy / Other Shopping. If the description says "Cash Deposit", treat as money in, not spending.
 
 ### 6. Synthesize

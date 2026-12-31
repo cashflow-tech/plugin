@@ -33,6 +33,8 @@ Call `admin { "entity": "plan", "action": "list" }`.
   - **October–December**, or a current-year plan **already exists**: draft **next year** (`year: <current year + 1>`).
 - **Checking pace / revising an existing year:** jump to Step 4 (revisions) or Step 5 (`plan_status`).
 
+- **The target year already has a plan:** `propose` still returns a fresh draft, with `existing_plan` naming the saved one. Don't present the draft as a new plan. Read the saved plan (`get`), show how the two differ, and ask whether they want to keep it, revise it (Step 4) or replace it. Saving over it needs a `reason`.
+
 ### Step 2: Draft from actuals with `propose`
 
 Never build a plan document by hand from scratch. Call:
@@ -50,9 +52,10 @@ Read all four sections returned:
    - **`frameworks.annual_bills`:** each big irregular bill's annual estimate and exact `monthly_set_aside` (and `per_paycheck_set_aside` when a primary paycheck schedule exists).
    - **`preview.seasonal.by_month`:** the 12-month projected cash spending curve.
 2. **`basis.coverage`:** when the household has 3–11 complete active months (`annualized: true`), tell the user what months backed the annualized base. When `reliability: "low"` (<3 complete active months), warn clearly that history is still thin so numbers were not annualized.
-3. **Things to confirm in `basis`:**
+3. **Things to confirm in `basis`** (a field is left out when there's nothing to report):
    - `unlinked_insurance_renewals`: direct-billed non-monthly policies on file not yet seen in bank series — offer to include them as events.
-   - `candidate_tag_events`: tagged trailing spending (`japan-2026`, `kitchen-remodel`, etc.) — ask whether any recur or belong as upcoming events.
+   - `candidate_tag_events`: tagged trailing spending (`japan-2026`, `kitchen-remodel`, etc.) — ask whether any recur or belong as upcoming events. **Whatever stays unclaimed is counted in the everyday base.** A household that tags many trips and projects can have a base inflated by a year of them, so add the candidates up, and say how much of the proposed base they are. Compare them with the events in last year's or the saved plan to see which ones the household planned separately before.
+   - `suggested_tax_items`: dated tax payments currently inside the base. Offer to make them events by re-running with `propose_options: { "apply_tax_items": [{ "name": "<name from the list>" }] }`, which takes them out of the base so nothing is counted twice.
    - `unmodeled_income_categories`: meaningful variable income (freelance, dividends, bonuses) not captured by steady paycheck detection.
    - `unclaimed_new_series`: recurring paychecks or bills detected since last year's plan.
    - `notes`: disclosure of any `one-time` / reimbursable amounts stripped, unbindable annual bills, or filtered minor interest.

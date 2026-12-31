@@ -77,9 +77,9 @@ Cashflow categories don't map 1:1 to card bonus categories. Use this mapping:
 |---|---|
 | Dining | Restaurants, Coffee, Takeout, Bars, Fast Food |
 | Groceries | Groceries |
-| Travel | Flights, Hotels, Rental Cars, Rideshare, Public Transit, Parking, Tolls |
+| Travel | Flights, Hotels, Rental Car, Rideshare, Public Transit, Parking, Tolls |
 | Gas | Gas |
-| Streaming | Streaming, Subscriptions (streaming portion) |
+| Streaming | Streaming |
 | Entertainment | Entertainment, Movies, Sports, Concerts, Hobbies |
 | Online shopping | categories where the party is Amazon, Walmart.com, etc. |
 | Transit | Public Transit, Rideshare, Parking, Tolls |
