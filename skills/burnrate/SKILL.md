@@ -34,7 +34,7 @@ Burn rate is the floor — the minimum you spend each month before any discretio
    { "paychecks": true }
    ```
 
-4. **Compute the burn rate.** Use `subscriptions.total.monthly`, the sum of every live repeating charge (bills included), already normalized to a month. Then add loan principal, which that list leaves out: `recurring.totals.monthly_financing` is signed, so a negative figure is loan payments going out, and you add its size. If it is positive, more is being borrowed than repaid: leave it out and say so.
+4. **Compute the burn rate.** Use `subscriptions.total.monthly`, the sum of every live repeating charge (bills included), already normalized to a month. Then add loan principal, which that list leaves out: `recurring.totals.monthly_financing` is signed, so a negative figure is loan payments going out, and you add its size. If it's missing, there are no regular loan payments to add. If it is positive, more is being borrowed than repaid: leave it out and say so.
    - Don't use `recurring.totals.monthly_expenses` as the burn. It subtracts repeating money in that is filed under a spending category (a roommate's share of the rent, a regular refund), so it can come out too low or even negative. If it is well below the total above, mention what comes back in as its own line.
    - Take out a `Credit Card Bill` item that pays a card connected here, since that card's own charges are already counted. Keep it when the card isn't connected, and say it covers whatever was bought on that card.
    - Don't re-sum the `series` list, which also lists series that stopped charging.
