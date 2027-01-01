@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.12 (2027-01-01)
+
+Planning steps from adam-messinger/cashflow#5115, and the planning reads Cashflow now has:
+
+- plan: check last year's income tax payments before saving a plan, and ask before adding a tax item
+- plan: carry a plan forward several years, asking what continues and how it changes before showing figures
+- plan: split a budget by quarter or month with dated `match` events, and say how the cash forecast treats them
+- plan: work out how much promised fund money has no call date (`unfunded` less `pending_calls`), and label assumed dates
+- plan: when a forecast shows a shortfall, name plan income due just after it ends
+- plan: preview an unsaved plan's cash effect, run what-ifs on the plan or the forecast, and read savings goals and funding gaps
+- taxes: say when a payment total rests only on confirmations, and read a filed state account record directly
+- frameworks: mention `income_share` and `compare` on the debt read, where that tool is listed
+
 ## 0.9.10 (2027-01-01)
 
 Fixes to what the skills assume about the data Cashflow returns:

@@ -10,7 +10,7 @@
     {
       "name": "cashflow",
       "source": "./",
-      "version": "0.9.10",
+      "version": "0.9.12",
       "description": "Query spending, track bills, categorize transactions via MCP"
     }
   ]
