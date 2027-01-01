@@ -21,11 +21,11 @@ Cashflow only reads your signed-in household's records and never moves money or 
 |------|---------|
 | **query** | Spending summaries, category breakdowns, monthly trends, transaction detail, recurring bills, subscriptions, forecasts, money moved between accounts, income statements, plan vs. actuals, tax prep, and data health checks |
 | **annotate** | Categorize transactions, set merchants, tag, split, mark transfers, ignore noise, and detect recurring charges |
-| **admin** | Manage categories, rules, accounts, merchants, tags, plans, adjustments, documents, bank sync, and file imports |
+| **admin** | Manage categories, rules, accounts, parties, tags, plans, adjustments (off-feed expenses), bank sync, feedback |
 | **files** | Search and read filed statements, tax forms, K-1s, receipts, and bank-export imports; check missing months or forms; get download links |
 | **files_write** | Upload and file documents, update details and links, record scan transcriptions, load statements or CSV/OFX exports, and undo imports |
-| **investments** | Overview of private holdings (commitments, paid-in, unfunded, distributions, vests, expiries) and filed brokerage statements |
-| **investments_write** | Record and update private holdings, events, statement checks, and brokerage statement snapshots |
+| **investments** (preview) | Balance sheet, holdings, performance, homes and cars, and debts with a snowball vs avalanche payoff comparison. Listed only for accounts in the Investments preview |
+| **investments_write** (preview) | Record debts, homes and cars, and investment details. Same preview |
 | **paycheck_plan** | Upcoming paychecks, bills covered before the next paycheck, set-asides for infrequent bills, and checking/savings coverage |
 | **accounts** | Connected bank status with Sync, Reconnect, Disconnect, and Connect actions |
 
@@ -48,6 +48,7 @@ Skills load automatically when your question matches, or explicitly via `/<skill
 | **taxes** | "tax season", "what tax forms am I missing", "tax packet", "what does my accountant need" |
 | **insurance** | "what insurance do I have", "list my policies", "when does my car insurance renew", "did my premium go up" |
 | **benefits** | "am I missing any benefits", "do I qualify for SNAP", "money is tight" |
+| **frameworks** | "what would Ramsey say", "50/30/20", "conscious spending plan", "what's my FI number", "which baby step am I on" |
 | **setup** | First-time onboarding and account setup |
 
 ## Starter Prompts
