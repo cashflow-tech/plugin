@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Draft, shape, review, revise, or check the household's annual financial plan. Triggered by "make a plan", "annual plan", "budget for next year", "spending plan", "set spending limits", "how am I tracking against my plan", "revise my plan", "roll forward last year's plan", "can we afford", and `/plan`. Use whenever the user wants an annual spending and savings plan, wants to preview or update an existing plan, or asks how they are pacing this year.
+description: Draft, shape, review, revise, or check the household's financial plan, for one year or several. Triggered by "make a plan", "annual plan", "three year plan", "multi-year plan", "plan the next few years", "quarterly budget", "budget for next year", "spending plan", "set spending limits", "how am I tracking against my plan", "revise my plan", "roll forward last year's plan", "can we afford", and `/plan`. Use whenever the user wants an annual spending and savings plan, wants to carry a plan forward several years, wants to preview or update an existing plan, or asks how they are pacing this year.
 ---
 
 # Annual Financial Plan
@@ -32,6 +32,7 @@ Call `admin { "entity": "plan", "action": "list" }`.
   - **January–September** and there is **no plan for the current year**: draft the **current year** (pass `year: <current year>` explicitly, since `propose` defaults to next year).
   - **October–December**, or a current-year plan **already exists**: draft **next year** (`year: <current year + 1>`).
 - **Checking pace / revising an existing year:** jump to Step 4 (revisions) or Step 5 (`plan_status`).
+- **Several years ("three year plan"):** settle the first year through the Step 3 dry run, then see "Carry the plan forward several years".
 
 - **The target year already has a plan:** `propose` still returns a fresh draft, with `existing_plan` naming the saved one. Don't present the draft as a new plan. Read the saved plan (`get`), show how the two differ, and ask whether they want to keep it, revise it (Step 4) or replace it. Saving over it needs a `reason`.
 
@@ -76,8 +77,56 @@ Present a concise, scannable draft first (don't dump raw JSON or party UUIDs —
 - **Adjust everyday base:** re-run with `propose_options: { "base_adjustment_pct": -10 }` (trim or add cushion).
 - **Lift quarterly bills into events:** re-run with `propose_options: { "include_quarterly_events": true }`.
 - **Add / edit known changes:** upcoming trips, tuition, home projects, expected raises/bonuses, or unlinked insurance renewals.
+- **Split a budget by quarter or month, carry the plan forward several years, or date fund calls:** see "Optional parts of a draft" below.
+
+### Optional parts of a draft
+
+Use these only when the user asks or the household's data calls for it. In all of them, never supply a rate, date or amount yourself: ask. In the reply, label every assumed figure as an assumption and say who supplied it.
+
+#### Split a budget by quarter or month
+
+Add one event per period, each with its own `name`, `estimate`, `start` and `end`, and a `match` on the same group, category or tag. Ask for each period's amount.
+
+For example: `{ "name": "Kids activities Q1", "estimate": <amount>, "match": { "tag": "kids-activities" }, "start": "2027-01-01", "end": "2027-03-31" }`.
+
+- For a tag, use `match: { "tag": ... }`, not `tag` on the event. Dates on an event with a direct `tag` don't limit which charges it counts.
+- Take the same spending out of `base.annual`, or it is planned twice.
+- An overlap warning in the dry run means two events share dates and could claim the same charge. Check the dates.
+- In `plan_status`, what's left of an event goes in the month its window ends. The cash forecast goes further: it treats an event with `match`, `start` and `end` and a window of about six months or less as one dated bill, takes that spending out of the everyday average, and normally puts what's left on the `end` date. So a quarter of everyday spending shows up as one lump on the last day. Monthly periods keep the lumps small. Tell the user before they read a low point in the forecast as real.
+
+#### Carry the plan forward several years
+
+1. Start from the first year's plan: the saved one (`admin { "entity": "plan", "action": "get", "year": <year> }`) or the draft you just settled. List every income item, funding item and event, `$0` events included, plus everyday spending.
+2. Ask, for each one, whether it continues, when it ends, and how much it changes each year. Group the questions so it's one or two messages. Get these answers before you show any later-year figure. If the user doesn't know a rate, ask whether to hold the amount flat, and label that as their assumption.
+3. Work out each later year from the answers. Change `year` and move every `start`, `end`, `after` and `due_by` with it. Leave out income that has stopped, since an income item can't be `$0`. A bill that has stopped can stay as an event with `"estimate": 0`, which needs both `start` and `end` when it uses `match`.
+4. Check each year with `admin { "entity": "plan", "action": "upsert", "dry_run": true, "document": { ... } }` and read its `warnings`. If a later year already has a saved plan, the dry run compares against it: say so.
+5. Show one row per year (income, everyday spending, events, net), with the assumptions listed under the table. Money drawn from investments or other outside sources (`funding`) isn't income: give it its own column. Save a later year only if the user asks for that year.
+
+#### Choose and label dates for fund calls
+
+When the household has promised money to private funds, part of it may not have been called yet.
+
+- Read the totals. With the `investments` tool listed: `investments { "positions": { "segment": "fund", "rollup_by": "segment" } }`. Without it: `query { "vested_interest": true, "segment": "fund", "rollup_by": "segment" }`. An empty answer means no fund commitments are recorded.
+- `unfunded` is everything promised and not yet paid, so it **includes** calls already announced (`pending_calls`). The amount with no date is `unfunded` minus `pending_calls`, per currency. Never add currencies together.
+- Announced calls are in the forecast on their due dates when those fall inside it. The rest has no date anywhere. Ask the user when they expect it, and how much each time.
+- To see the effect, `query { "forecast": true, "forecast_months": 12, "scenario": { "add": [{ "name": "Assumed fund call", "amount": <amount>, "freq": "once", "start": "<date>" }] } }`. It saves nothing. A date past the forecast's last day comes back under `scenario.not_counted`.
+- Say which calls are announced, which dates are assumed, and how much is left with no date.
 
 ### Step 3: Preview before saving (`dry_run: true`)
+
+**First, check last year's income tax (US households).** Income tax paid straight to the IRS or a state is easy to leave out of a plan. Read the year before the plan year:
+
+```json
+query { "tax_ledger": true, "start": "2026-01-01", "end": "2026-12-31" }
+```
+
+- Compare the plan's income tax items with two sources: the bank payments in `payments` (ignore Property Tax) and, when present, the filed records in `income_tax.on_record`.
+- The two can hold the same payment. `income_tax.could_be_same` lists the likely pairs, so don't count those twice, and don't add the two totals together.
+- If that year isn't over, or the payments look incomplete, say so. A payment early in the year may have been for the year before. Tax withheld from paychecks isn't here, and take-home pay is already net of it.
+- **If payments are there and the plan has no income tax item,** tell the user both facts and ask whether to add dated items, and for what amounts. Show last year's amount as last year's, never as this year's. Don't add an item on your own. If they want one, check `suggested_tax_items` first (Step 2), which also takes the payment out of the everyday base.
+- If a total rests only on payment confirmations, it may be incomplete: the `taxes` skill says how to tell and what to file.
+
+**Then run the dry run.**
 
 Before saving ANY new plan or revision, run a dry run so both you and the user see exact numbers:
 
@@ -94,6 +143,7 @@ Inspect:
 - `warnings` (tag typos, category-tag vs transaction-tag mistakes, or overlapping event matchers).
 - `diff.structural` and `diff.actuals` (how every income item, event, and the everyday base moves `before` → `after` year-to-date actuals).
 - `moved_claims` (whether reordering or adding an event shifts posted transactions from another item or base).
+- **Cash effect, for this year or next:** `query { "forecast": true, "forecast_months": 12, "plan_document": { ... } }` runs the cash forecast with the unsaved document. Only dated items move it: events with `match`, `start` and `end`, and income or funding with `due_by`. Everyday spending still comes from recent history, not from `base`.
 
 Ask the user to confirm before writing. When they confirm, call `upsert` without `dry_run`. On revisions (`rev > 1`), pass a plain `reason` capturing *why* the plan changed (for example, `"Added summer Italy trip and raised groceries limit"`).
 
@@ -120,6 +170,22 @@ Report plainly:
 - **Income:** `received`, `pending`, `past_due`, or `unmatched` items.
 - **Spending limits & exceptions:** any `over`/`under` guardrail and open `exceptions`.
 - **Year-end landing:** `forecast.projected` (`actuals_ytd` + remaining events + remaining seasonal base).
+- **Funding:** when `funding` is present, how much planned spending is covered by money from outside the everyday accounts, and any `uncovered_gap`. Mention `unattributed_transfer_outflows` as money out that Cashflow couldn't place, not as a problem.
+
+**If a cash forecast shows a shortfall, look just past its end.** Dated plan income and funding that fall inside the forecast are already in its balances. Compare the forecast's last day with `due_by` on the plan's income items that haven't arrived. Its `warnings` also name planned income and funding it leaves out because they are due later, past due, or (funding only) undated. Name each one due after the last day, with its amount and date, and say it is not in the forecast. Don't say it removes the shortfall: it arrives later. A past-due item may not come at all, so ask about it.
+
+**What-ifs ("can we afford…", "what if…").** All of these are read-only. Use only numbers the user gives you, and ask for any that are missing, such as a loan's rate and term:
+
+- **The year's plan:** `query { "plan_status": true, "year": 2027, "plan_scenario": { "scale": [{ "kind": "income", "name": "<item name>", "factor": 0.5 }], "override": [{ "kind": "event", "name": "<item name>", "amount": <amount> }] } }`. `kind` is `income`, `event` or `funding`. Names under `plan_scenario.unmatched` matched nothing. The base, spending limits and exceptions stay as saved.
+- **Cash over the coming months:** `query { "forecast": true, "scenario": { ... } }`, with `baseline` returned beside it:
+  - `add` a one-time (`"freq": "once"`) or regular amount (money out unless `"direction": "inflow"`); `remove` or `scale` regular ones by name.
+  - `events` moves, changes or drops one occurrence, by the exact `ref` the forecast gave it.
+  - `loans` takes `name`, `apr_pct`, `months`, and either `amount` or the `monthly_payment` they can manage.
+  - `stop_income_for` stops one person's assigned income from a date: `{ "person": "<name>", "from": "<date>" }`.
+  - `monthly_variable_spending` and `monthly_variable_income` replace the everyday averages.
+- **Housing and debt against income, or loan offers side by side:** only when the `investments` tool is listed, `investments { "liabilities": { "income_share": true } }` gives monthly housing and debt payments as a share of take-home pay, and `compare` takes one to four `offers`, with `replace_liability_id` to weigh a refinance. Report the share. Cashflow sets no limit for it, so don't call it high or low.
+
+**Savings goals.** `admin { "entity": "savings_goal", "action": "list" }` shows cash goals with what's saved, the finish month, and the monthly amount a target date needs. A forecast by days (`forecast_days`, not `forecast_months`) shows planned set-asides as `ending_bal_after_goals`, beside an `ending_bal` they don't change. To save a goal (`create` with `name`, `target_amount`, and optionally `target_date`, `planned_monthly`, `goal_accounts`), get a yes first. There is no dry run for it.
 
 Notice that `query` summary and `digest` also report when a plan exists for the period's year (`plan: { year, revised, pace_pct?, see: "plan_status" }`), and `include: ["targets"]` sets `targets.plan_year`. Never tell a user they don't have a plan when `plan` is present — follow up with `plan_status` for the full picture.
 
@@ -127,5 +193,6 @@ Notice that `query` summary and `digest` also report when a plan exists for the 
 
 - **Never save without user confirmation.** Preview edits with `dry_run: true` first, and always ask before calling `upsert` without `dry_run`.
 - **Never write plans from a blank page.** Start with `propose` (or `get` when revising).
+- **Never supply an assumption.** Rates, dates, amounts and thresholds come from the user or the household's data. Label each assumed figure and say who gave it.
 - **Use human names, never raw IDs.** Use `preview.resolved` labels in prose, keeping UUIDs/slugs strictly inside tool payloads.
 - **Describe without lecturing.** Show the trade-off in dollars and savings rate; let the household pick the priorities.
