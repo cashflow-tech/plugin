@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.14 (2027-01-01)
+
+- Antigravity README: match the main README. Mark `investments` and `investments_write` as preview and describe what they do now, drop documents and file imports from `admin` (they are in `files` and `files_write`), and list the `frameworks` skill
+
 ## 0.9.13 (2027-01-01)
 
 - benefits: set the income cutoff by household size (250% of the federal poverty level) instead of a flat $80,000, which was too high for one person and turned away large families that could still qualify for WIC; ask household size before applying it; above it, still check children's health coverage and energy bill help, where some states set higher limits
