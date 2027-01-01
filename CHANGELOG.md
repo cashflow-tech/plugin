@@ -10,7 +10,7 @@ Fixes to what the skills assume about the data Cashflow returns:
 - burnrate, enveloping, frameworks: take the monthly bill total from `subscriptions.total.monthly`, because `recurring.totals.monthly_expenses` subtracts repeating money in; `monthly_financing` is signed, so add the size of a negative figure
 - burnrate: don't count a card payment on top of that card's own charges
 - benefits: don't read a short history as a year of income; ask for gross pay; one cutoff ($80,000) instead of two that disagreed
-- enveloping: compare the per-check sweep with the paycheck before suggesting it; count regular withdrawals from investments as a way bills get paid; judge an existing bill account by its own money in and out
+- enveloping: leave investment contributions and savings goals out of the per-check bill sweep; compare the per-check sweep with the paycheck before suggesting it; count regular withdrawals from investments as a way bills get paid; judge an existing bill account by its own money in and out
 - debt: look for interest by category first and search descriptions only for what it misses
 - taxes: use `filing_window` and `after_year_end`, which replaced `next_january`; neither lists property tax
 - setup, recap: payments to people are in `P2P`, not "Peer Payments"
