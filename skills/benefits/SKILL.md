@@ -19,12 +19,16 @@ Get the last 12 months of activity:
 
 ```json
 query { "period": "trailing_12m" }
-query { "by": ["category"], "period": "trailing_12m", "top": 30 }
+query { "by": ["category"], "type": "pnl", "period": "trailing_12m", "top": 50 }
+query { "granularity": "monthly", "type": "pnl", "periods": 13 }
+query { "detail": true, "type": "income", "direction": "inflow", "period": "trailing_12m", "amount_min": 1000, "limit": 100 }
 ```
 
 From the response, capture:
 - **Annual income** — the `income` field (this includes Wage Advance, Other Income, Salary, Refunds, Interest)
-  - **Check it covers a full year.** Read `query { "granularity": "monthly", "periods": 13 }`: months with `n` at zero came before the first connected account. If the history is shorter than 12 months, `income` is not a yearly figure. With 3 or more full months, average those months (leave out the first, partial one and the current one), multiply by 12 and call it an estimate. With fewer, ask what they earn.
+  - **Check it covers a full year.** In the monthly results, months with `n` at zero came before the first connected account. If the history is shorter than 12 months, `income` is not a yearly figure. With 3 or more full months, average those months (leave out the first, partial one and the current one), multiply by 12 and call it an estimate. With fewer, ask what they earn.
+  - **Take out one-time money.** In the income detail, look for large deposits that won't repeat: a sale of shares, a car or a home, an inheritance, a gift, a settlement, a tax refund, anything tagged `one-time`. Leave them out of the yearly figure, and ask about any you can't place. They don't show what the household lives on. A taxable one still counts for EITC, and some agencies count a lump sum in the month it arrives, so mention it.
+  - **Check for a recent drop.** If income in the last 2-3 full months is well below the months before, ask what changed. SNAP and Medicaid look at **current monthly** income, so for everything except EITC use the recent monthly average × 12. Never turn someone away on last year's pay after a job loss or cut in hours. Lumpy pay, such as bonuses, is not a drop.
   - **It is take-home pay.** Bank deposits come after tax and deductions, while most of these programs test **gross** income, which is higher. Ask for gross pay (a paystub shows it) before screening, above all when they are near a limit. If they don't know it, screen with what you have and say the real figure is higher.
   - **Near-zero income usually means it isn't visible here** (cash, or an account that isn't connected). Ask before treating it as no income.
 - **Salary** vs **other inflows** — separate W-2 wages from EWA, benefits, gigs, deposits
@@ -34,15 +38,21 @@ From the response, capture:
 
 ### Is this the right tool?
 
-The limits depend on household size, so **ask who lives in the household before deciding anything from income**. Then compare the full-year figure from above (never a partial year's total) with the poverty-level table in Step 3, using gross income if they gave it:
+Use the yearly figure worked out above, with one-time money out and any recent drop counted, and gross pay if they gave it.
+
+**Above $250,000**, no household size changes the answer, so don't ask. Give the closing message below.
+
+**Otherwise, ask who lives in the household before deciding anything from income.** Then compare with the poverty-level table in Step 3:
 
 - **Up to 200% FPL**: run the full screen.
 - **Above 200%, up to 250% FPL**: run the full screen, and say clearly that eligibility is borderline.
-- **Above 250% FPL**: skip the full screen, but check the two programs that can reach higher in some states:
-  - **Children's Medicaid/CHIP**, if there are children under 19. Ask for the state and compare with its limit (`references/programs.md`).
-  - **LIHEAP**, if they pay for heating or cooling. Some states go up to 60% of state median income.
+- **Above 250% FPL**: skip the full screen, but check the two programs that reach higher in some states. Ask for the state.
+  - **Children's Medicaid/CHIP**, if there are children under 19: compare with the state's limit in `references/programs.md`.
+  - **LIHEAP**, if they pay for heating or cooling and income is under 400% FPL: some states go up to 60% of state median income. Above 400% FPL, no state's limit reaches them.
 
-  If either might fit, say so and point them to 2-1-1 or the state agency. If neither does, tell the user: "Based on your income and household size, the safety-net programs I screen for probably don't apply — they're income-tested. If you're looking for help with something specific, tell me what's going on and I can point you in a better direction."
+  If either might fit, say so and point them to 2-1-1 or the state agency. If neither does, give the closing message.
+
+**Closing message:** "Based on your income, the safety-net programs I screen for probably don't apply — they're income-tested. If you're looking for help with something specific, tell me what's going on and I can point you in a better direction."
 
 Take-home pay above 250% means gross pay is too, so you don't need a paystub to stop there.
 
