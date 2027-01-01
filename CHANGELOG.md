@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.10 (2027-01-01)
+
+Fixes to what the skills assume about the data Cashflow returns:
+
+- cards: fuel is the `Fuel` category (`Gas` is the home utility bill); drop category names that don't exist; read only bonus categories by account so the 50-row limit doesn't cut the table short; a few dollars of interest no longer stops the rewards advice, and only card interest counts
+- plan: settle missing income before quoting totals or a savings rate; say what to do when there isn't enough history for a draft; on a rolled-forward draft, read actual income separately, since `trailing_income` isn't returned there; `current_pct` is the draft's own savings rate, so read the actual one from the summary; check for late property tax bills before adding tax items
+- drift: compare matching months when the prior year is only partly covered; when spending outgrew income, also say whether more went out than came in
+- burnrate, enveloping, frameworks: take the monthly bill total from `subscriptions.total.monthly`, because `recurring.totals.monthly_expenses` subtracts repeating money in; `monthly_financing` is signed, so add the size of a negative figure
+- burnrate: don't count a card payment on top of that card's own charges
+- benefits: don't read a short history as a year of income; ask for gross pay; one cutoff ($80,000) instead of two that disagreed
+- enveloping: leave investment contributions and savings goals out of the per-check bill sweep; compare the per-check sweep with the paycheck before suggesting it; count regular withdrawals from investments as a way bills get paid; judge an existing bill account by its own money in and out
+- debt: look for interest by category first and search descriptions only for what it misses
+- taxes: use `filing_window` and `after_year_end`, which replaced `next_january`; neither lists property tax
+- setup, recap: payments to people are in `P2P`, not "Peer Payments"
+- setup: read last month as well as this one, which is nearly empty early in a month
+- leaks: stop relying on `large_new_merchant`, which Cashflow doesn't return
+
 ## 0.9.9 (2026-12-31)
 
 Fixes from running the 0.9.8 skills against a live account:

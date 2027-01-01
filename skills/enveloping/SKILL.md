@@ -29,11 +29,12 @@ Most people get the bulk of the benefit just from separating fixed costs out —
 
 ### Step 1: Pull the data (single parallel turn)
 
-Issue all seven in one tool-use turn:
+Issue all eight in one tool-use turn:
 
 - `paycheck_plan { "checks": 6, "spread": "all" }` — the per-check bill load. With `spread: "all"`, any bill that comes less often than the paycheck (rent against weekly pay, an annual premium) is spread evenly across checks, which is exactly a bill-account sweep. Each column's `spoken_for` is what that check must move to cover bills; `items` and `set_asides` say which bills, each with `src`; `before` says whether checking + savings cover what's due before the next check. If it answers `no_paycheck`, there's no detected paycheck: use the income fallback in Step 2.
 - `query { "by": ["category_tag"], "type": "expense", "period": "last_90d" }` — spend split essential / discretionary / untagged, using the household's own category tags
 - `query { "recurring": true }` — non-discretionary obligations on the expense side
+- `query { "subscriptions": true }` — every live repeating charge, bills included; `total.monthly` is the monthly bill total
 - `query { "paychecks": true }` — income side with cadence already labeled, plus trailing-90d non-recurring income (variable comp signal)
 - `query { "account_summary": true, "period": "last_90d" }` — per-account inflow/outflow/net/balance/n in one shot
 - `query { "flows": true, "period": "last_90d" }` — inter-account transfer matrix
@@ -44,14 +45,18 @@ Issue all seven in one tool-use turn:
 Before computing a sweep, scan the data for signals that enveloping isn't the right intervention yet. When any of these hold, **pivot, don't compute** — name the specific reason and what conversation to have instead.
 
 - **Overdrawn or perpetually near-zero account.** Any checking account currently below zero, or repeatedly bumping zero across the period. Sweeping money into a "bill pay" account from a hub that's already negative just relocates the overdraft.
-- **Recurring expense ≥ take-home.** When the obligations you'll identify in Step 2 add up to more than monthly take-home, no sweep number works — the math is broken before envelopes enter the picture. Surface the gap, name the largest offending recurring lines, and stop.
+- **Recurring expense ≥ take-home.** When the obligations you'll identify in Step 2 add up to more than monthly take-home, first check for regular money from investments: `recurring.totals.monthly_investments` above zero means more comes in from investments than goes out to them on a schedule. If that covers the gap, the household is living partly off investments on purpose, so carry on and count it as a funding source in Step 2. Otherwise no sweep number works — the math is broken before envelopes enter the picture. Surface the gap, name the largest offending recurring lines, and stop.
 - **EWA / payday-loan churn.** Three or more of {Earnin, Albert, Brigit, Dave, Cleo, Bright Money, Klover, Grid, Advance America, Tilt, MoneyLion, ActiveHours, Empower, Possible Finance, Oasiscre, Atlas, Current advances} appearing in `flows` over 90d. The user is borrowing against their next paycheck multiple ways; the fix is exiting that cycle, not separating bills from spending money. Often pairs with high-interest installment lines (Affirm, Klarna, Uplift, GreenSky) draining the same account — count those toward the same signal.
 
 When you pivot, be plain: "Before envelopes make sense, the thing eating the cushion is X." Don't soften it into a lecture, and don't refuse to engage — just be honest that sweep math doesn't help here and offer the conversation that does.
 
 ### Step 2: Compute the numbers
 
-**Per-paycheck sweep** — read it from `paycheck_plan`, don't rebuild it. Before quoting it, take out any item with `kind: "transfer"` (a card payoff or other move between the household's own accounts), since the card's charges are already counted as bills. The sweep is the typical remaining `spoken_for` across the planned checks (they differ a little when a bill lands in one window and not another; quote the range if it's wide). Round to a clean number ($50 or $100 increments). Its `items` are the bills that drew on each check; list them so the user can see what's in the number.
+**Per-paycheck sweep** — read it from `paycheck_plan`, don't rebuild it. Before quoting it, take out any item with `kind: "transfer"` (a card payoff or other move between the household's own accounts), since the card's charges are already counted as bills. Take out items with `kind: "saving"` (regular investment contributions) and `set_asides` with `src: "goal"` (savings goals) too: they aren't bills, so mention them on their own line instead. The sweep is the typical remaining `spoken_for` across the planned checks (they differ a little when a bill lands in one window and not another; quote the range if it's wide). Round to a clean number ($50 or $100 increments).
+
+**Check the sweep against the paycheck.** Compare it with `paycheck.amt` plus the other `income` listed in the same column. If the sweep is larger, don't present it as a transfer to set up, because the check can't cover it. Three common reasons: a second earner or income source the plan didn't see (ask, and split the sweep between the checks); a regular withdrawal from investments that pays part of the bills (`recurring.totals.monthly_investments` above zero: say so, and split the sweep between the check and the withdrawal); or the bills really do take more than the pay (treat it as "Recurring expense ≥ take-home" in Step 1.5). If it fits only once the other income is added, say the transfer has to come from both.
+
+**What's in the number.** Its `items` are the bills that drew on each check; list them so the user can see what's in the number.
 
 **Which bills belong in the bill account** is the household's call, and Cashflow stores it as category tags (`essential` / `discretionary`). The `category_tag` query shows how their spend splits today. Some of those tags were set by Cashflow as a starting point, not by the household, so before leaning on them, show the essential categories and ask whether they match. Fix any the user disagrees with via `admin { "entity": "category", "action": "add_tag" | "remove_tag", "id": <category slug>, "tag": "essential" | "discretionary" }`, so every skill sees the same split from then on. Moving a category from one side to the other takes both calls: remove the old tag, add the new one.
 
@@ -63,7 +68,7 @@ Note: many users already pay streaming/subs out of their bill-pay account becaus
 
 **When `monthly_avg` is zero but `irregular_income_90d` is non-zero**, the recurring detector didn't catch the user's actual income. Common patterns: 1099 / freelance with varying amounts, native-corp or pension dividends, cash or check deposits, and gig platforms (DoorDash, Uber) paying out at variable cadences. Don't fabricate a sweep number against unknown income — instead, surface what you see (`"~$X/mo of inflow over 90d that isn't categorized as a paycheck"`) and ask the user to confirm before running the math. The same applies when `monthly_avg` is suspiciously small (a $0.07 "Interest Earned" stream is not a paycheck).
 
-**Monthly figures for the share of take-home** — `recurring.totals.monthly_expenses` (already normalized to a month, live series only) against `paychecks.totals.monthly_avg`. State the share as a fact: "bills take about W% of take-home." This isn't the sweep times the number of checks: the sweep also sets money aside for annual and other infrequent bills, and it counts only the bills due from the planned checks. If you show both, say what each covers, and don't work out one from the other. Don't grade it; a target range belongs to a framework.
+**Monthly figures for the share of take-home** — `subscriptions.total.monthly` (every live repeating charge, normalized to a month), plus loan principal from `recurring.totals.monthly_financing` (signed: negative is payments going out, so add its size), against `paychecks.totals.monthly_avg`. Don't use `recurring.totals.monthly_expenses` here: it subtracts repeating money in that is filed under a spending category, so it can understate the bills. State the share as a fact: "bills take about W% of take-home." This isn't the sweep times the number of checks: the sweep also sets money aside for annual and other infrequent bills, and it counts only the bills due from the planned checks. If you show both, say what each covers, and don't work out one from the other. Don't grade it; a target range belongs to a framework.
 
 **A cushion on top of the sweep is a judgment call.** Ask whether they want one and how much. Variable income makes a slow week more likely to leave the bill account short, so say that plainly when `irregular_income_90d` is material, and let the user size it. If they follow a framework, the `frameworks` skill has that lens's view.
 
@@ -96,7 +101,7 @@ Lead with the headline number. Two shapes depending on what you found:
 > [If sweep looks high but the hub balance is still flat: non-recurring stuff (variable bills, anomalies) is consuming the apparent surplus — the system is matching real outflow even if recurring sums don't show it. Reconcile against the actual current balance before recommending a change.]
 > [If amount is right: say so plainly. Don't manufacture work.]
 
-Take $X and $Y from the hub's own row in `account_summary` (90 days ÷ 3), not from `recurring.totals`: the household's recurring total includes bills paid from cards and other accounts, so it makes a well-funded hub look short.
+Take $X and $Y from the hub's own row in `account_summary` (90 days ÷ 3), not from `recurring.totals`: the household's recurring total includes bills paid from cards and other accounts, so it makes a well-funded hub look short. The sweep from `paycheck_plan` covers the whole household's bills too, so don't call the hub's transfer too low because it is smaller than that sweep. The transfer is too low when the hub's own outflow runs ahead of its inflow or its balance is falling.
 
 **Fixed-income or very-low-income (single SSI/SSA stream, take-home under ~$2k/mo):**
 
