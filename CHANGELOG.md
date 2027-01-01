@@ -1,10 +1,23 @@
 # Changelog
 
-## 0.9.11 (2027-01-01)
+## 0.9.13 (2027-01-01)
 
 - benefits: set the income cutoff by household size (250% of the federal poverty level) instead of a flat $80,000, which was too high for one person and turned away large families that could still qualify for WIC; ask household size before applying it; above it, still check children's health coverage and energy bill help, where some states set higher limits
 - benefits: flag EITC by the limit for the family's children and filing status, not a flat $62,000; use the tax year 2026 EITC limits and credits; list the state limits for children's coverage; tidy the state headings
 - benefits: leave one-time money out of yearly income, and use recent months after a drop in pay, so neither turns someone away; read income by category and by month, which the old queries didn't return; above $250,000, stop without asking household size
+
+## 0.9.12 (2027-01-01)
+
+Planning steps from adam-messinger/cashflow#5115, and the planning reads Cashflow now has:
+
+- plan: check last year's income tax payments before saving a plan, and ask before adding a tax item
+- plan: carry a plan forward several years, asking what continues and how it changes before showing figures
+- plan: split a budget by quarter or month with dated `match` events, and say how the cash forecast treats them
+- plan: work out how much promised fund money has no call date (`unfunded` less `pending_calls`), and label assumed dates
+- plan: when a forecast shows a shortfall, name plan income due just after it ends
+- plan: preview an unsaved plan's cash effect, run what-ifs on the plan or the forecast, and read savings goals and funding gaps
+- taxes: say when a payment total rests only on confirmations, and read a filed state account record directly
+- frameworks: mention `income_share` and `compare` on the debt read, where that tool is listed
 
 ## 0.9.10 (2027-01-01)
 
