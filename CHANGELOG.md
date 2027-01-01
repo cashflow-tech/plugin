@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.11 (2027-01-01)
+
+- benefits: set the income cutoff by household size (250% of the federal poverty level) instead of a flat $80,000, which was too high for one person and turned away large families that could still qualify for WIC; ask household size before applying it; above it, still check children's health coverage and energy bill help, where some states set higher limits
+- benefits: flag EITC by the limit for the family's children and filing status, not a flat $62,000; correct the range of state limits for children's coverage; tidy the state headings
+
 ## 0.9.10 (2027-01-01)
 
 Fixes to what the skills assume about the data Cashflow returns:
