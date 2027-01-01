@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.13 (2027-01-01)
+
+- benefits: set the income cutoff by household size (250% of the federal poverty level) instead of a flat $80,000, which was too high for one person and turned away large families that could still qualify for WIC; ask household size before applying it; above it, still check children's health coverage and energy bill help, where some states set higher limits
+- benefits: flag EITC by the limit for the family's children and filing status, not a flat $62,000; use the tax year 2026 EITC limits and credits; list the state limits for children's coverage; tidy the state headings
+- benefits: leave one-time money out of yearly income, and use recent months after a drop in pay, so neither turns someone away; read income by category and by month, which the old queries didn't return; above $250,000, stop without asking household size
+
 ## 0.9.12 (2027-01-01)
 
 Planning steps from adam-messinger/cashflow#5115, and the planning reads Cashflow now has:

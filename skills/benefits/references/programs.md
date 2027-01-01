@@ -12,6 +12,7 @@ The 100% FPL row is in `SKILL.md`. Multipliers most-used in benefits screening:
 - **150% FPL** — many state-level programs, EITC starts phasing out around here for childless filers
 - **185% FPL** — WIC, free + reduced-price school meals (free at 130%, reduced at 185%)
 - **200% FPL** — most Community Action Agency programs, LIHEAP in many states
+- **250% FPL** — where the full screen stops (`SKILL.md` Step 1). Above it, check only children's Medicaid/CHIP and LIHEAP
 
 **Compute**: `fpl_ratio = annual_income / fpl_for_household_size`. Express as a percentage.
 
@@ -48,23 +49,21 @@ These are AVERAGES — actual benefit depends on net income; very-low-income hou
 
 ## EITC (Earned Income Tax Credit)
 
-**What it is.** A refundable tax credit that effectively boosts the income of low/moderate-income working households. Maximum credit (TY 2025): ~$8,000 for a family with 3+ kids; ~$632 for childless workers.
+**What it is.** A refundable tax credit that effectively boosts the income of low/moderate-income working households. Maximum credit (TY 2026): $8,231 for a family with 3+ kids; $664 for childless workers.
 
-**Dated figures.** The limits below are for TY 2025 (filed in 2026). For TY 2026 (filed in 2027) the IRS raised the maximum credit with 3+ children to $8,231 ([IRS, TY 2026 inflation adjustments](https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill); [Rev. Proc. 2025-32](https://www.eitc.irs.gov/pub/irs-drop/rp-25-32.pdf)), and the other limits rose too. Say which tax year a figure is for, and send the user to the IRS EITC tables for the year they're filing.
+**Dated figures.** The limits below are for TY 2026, the return filed in early 2027 ([Rev. Proc. 2025-32](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf)). They rise each year. Say which tax year a figure is for, and for a return filed in 2028 or later, or an older year, send the user to the IRS EITC tables.
 
-**Eligibility (TY 2025 income limits, single filer):**
-| Children | Max AGI | Max credit |
-|---|---|---|
-| 0 | $19,104 | $632 |
-| 1 | $50,434 | $4,213 |
-| 2 | $57,310 | $6,960 |
-| 3+ | $61,555 | $7,830 |
-
-For married filing jointly, add ~$7,000 to each AGI cap.
+**Eligibility (TY 2026).** AGI and earned income must both be below the limit:
+| Children | Limit, single or head of household | Limit, married filing jointly | Max credit |
+|---|---|---|---|
+| 0 | $19,540 | $26,820 | $664 |
+| 1 | $51,593 | $58,863 | $4,427 |
+| 2 | $58,629 | $65,899 | $7,316 |
+| 3+ | $62,974 | $70,244 | $8,231 |
 
 **Other requirements:**
 - Must have earned income (wages, self-employment, EWA wages count)
-- Investment income must be ≤ $11,950 (TY 2025)
+- Investment income must be ≤ $12,200 (TY 2026)
 - Must file a tax return (so people who don't file MISS the credit — this is huge)
 - Must have valid SSN (not ITIN) for filer + qualifying children
 - U.S. citizen or resident alien for full year
@@ -73,7 +72,7 @@ For married filing jointly, add ~$7,000 to each AGI cap.
 
 **State EITC supplements:** 30+ states have their own EITC, typically 5-30% of the federal amount. Notable: California (CalEITC + Young Child Tax Credit), New York, Massachusetts, Maryland, Minnesota.
 
-**Trigger to flag EITC:** earned income > $1 AND income < $62k AND has qualifying children, OR earned income $1-$19k childless. Strongly flag if user mentions not filing taxes.
+**Trigger to flag EITC:** has earned income AND income is under the limit for their number of children and filing status (without children, the filer must also be 25 to 64). Strongly flag if user mentions not filing taxes.
 
 **Where to get help filing for free:**
 - **VITA** (Volunteer Income Tax Assistance) — free for incomes < ~$60k. IRS locator: https://irs.treasury.gov/freetaxprep/
@@ -95,7 +94,7 @@ For married filing jointly, add ~$7,000 to each AGI cap.
 
 **Application:** Through state LIHEAP office or local CAA. Most CAAs handle LIHEAP enrollment directly.
 
-**Trigger to flag LIHEAP:** income < 200% FPL AND user has visible electric/gas/water bills > $50/month. Always flag if utility costs > 10% of income (energy-burdened).
+**Trigger to flag LIHEAP:** income < 200% FPL (or under the state's own limit, if higher) AND user has visible electric/gas/water bills > $50/month. Always flag if utility costs > 10% of income (energy-burdened).
 
 ## WIC (Women, Infants, and Children)
 
@@ -121,7 +120,11 @@ For married filing jointly, add ~$7,000 to each AGI cap.
 
 **Non-expansion states (10): TX, FL, GA, AL, MS, SC, TN, WI (partial), KS, WY** — adults only qualify if they're parents/caretakers, pregnant, disabled, or in specific categories. Childless adults may have NO Medicaid path until they hit 100% FPL and the federal marketplace subsidies kick in (the "coverage gap").
 
-**Children always qualify (CHIP)** at higher income thresholds — typically 200-300% FPL depending on state.
+**Children qualify (Medicaid/CHIP)** at higher income limits: from 190% FPL (Idaho) to 405% (New York). As of January 2026 ([KFF](https://www.kff.org/affordable-care-act/state-indicator/medicaid-and-chip-income-eligibility-limits-for-children-as-a-percent-of-the-federal-poverty-level/)), these are above 250% FPL; every other state is at 230% or lower:
+
+- **252-266%**: GA 252, IN 255, KS 255, LA 255, TN 255, CO 265, CA 266, MT 266, RI 266
+- **288-307%**: MN 288, ME 305, MA 305, MO 305, NM 305, OR 305, WV 305, WI 306, IA 307
+- **313-405%**: HI 313, AL 317, VT 317, WA 317, IL 318, PA 319, MD 322, CT 323, NH 323, DC 324, NJ 355, NY 405
 
 **Pregnant women** qualify in all states at higher thresholds (typically 138-200% FPL).
 
@@ -216,13 +219,13 @@ For married filing jointly, add ~$7,000 to each AGI cap.
 - SNAP at 160% FPL (BBCE)
 - LIHEAP at 200% FPL
 
-### Arkansas (relevant to Saudí)
+### Arkansas
 - Medicaid expansion via "Arkansas Health and Opportunity for Me" (AR HOME)
 - SNAP federal limits
 - LIHEAP at 60% state median income
 - Has "ARKids First" CHIP for children up to 211% FPL
 
-### Pennsylvania (relevant to TL Queen)
+### Pennsylvania
 - Medicaid expansion (138% FPL)
 - SNAP at 200% FPL (BBCE)
 - LIHEAP cash + crisis component
@@ -232,7 +235,7 @@ For married filing jointly, add ~$7,000 to each AGI cap.
 - SNAP federal limits
 - LIHEAP via Georgia DHS
 
-### Oklahoma (relevant to Amanda)
+### Oklahoma
 - NO Medicaid expansion (note: Oklahoma did expand in 2021 — verify current)
 - SNAP at 130% gross / 100% net
 - LIHEAP via OKDHS

@@ -19,12 +19,16 @@ Get the last 12 months of activity:
 
 ```json
 query { "period": "trailing_12m" }
-query { "by": ["category"], "period": "trailing_12m", "top": 30 }
+query { "by": ["category"], "type": "pnl", "period": "trailing_12m", "top": 50 }
+query { "granularity": "monthly", "type": "pnl", "periods": 13 }
+query { "detail": true, "type": "income", "direction": "inflow", "period": "trailing_12m", "amount_min": 1000, "limit": 100 }
 ```
 
 From the response, capture:
 - **Annual income** — the `income` field (this includes Wage Advance, Other Income, Salary, Refunds, Interest)
-  - **Check it covers a full year.** Read `query { "granularity": "monthly", "periods": 13 }`: months with `n` at zero came before the first connected account. If the history is shorter than 12 months, `income` is not a yearly figure. With 3 or more full months, average those months (leave out the first, partial one and the current one), multiply by 12 and call it an estimate. With fewer, ask what they earn.
+  - **Check it covers a full year.** In the monthly results, months with `n` at zero came before the first connected account. If the history is shorter than 12 months, `income` is not a yearly figure. With 3 or more full months, average those months (leave out the first, partial one and the current one), multiply by 12 and call it an estimate. With fewer, ask what they earn.
+  - **Take out one-time money.** In the income detail, look for large deposits that won't repeat: a sale of shares, a car or a home, an inheritance, a gift, a settlement, a tax refund, anything tagged `one-time`. Leave them out of the yearly figure, and ask about any you can't place. They don't show what the household lives on. A taxable one still counts for EITC, and some agencies count a lump sum in the month it arrives, so mention it.
+  - **Check for a recent drop.** If income in the last 2-3 full months is well below the months before, ask what changed. SNAP and Medicaid look at **current monthly** income, so for everything except EITC use the recent monthly average × 12. Never turn someone away on last year's pay after a job loss or cut in hours. Lumpy pay, such as bonuses, is not a drop.
   - **It is take-home pay.** Bank deposits come after tax and deductions, while most of these programs test **gross** income, which is higher. Ask for gross pay (a paystub shows it) before screening, above all when they are near a limit. If they don't know it, screen with what you have and say the real figure is higher.
   - **Near-zero income usually means it isn't visible here** (cash, or an account that isn't connected). Ask before treating it as no income.
 - **Salary** vs **other inflows** — separate W-2 wages from EWA, benefits, gigs, deposits
@@ -32,13 +36,29 @@ From the response, capture:
 - **Utility spend** — `Bills & Utilities/Electric`, `/Gas`, `/Water` (LIHEAP relevance scales with this)
 - **Housing spend** — `Housing/Rent` + utilities (rent-burden calculation)
 
-Use the full-year figure from above for these cutoffs, never a partial year's total. If annual income is **above $80,000**, this skill is almost certainly not the right tool. Tell the user: "Based on your income, the safety-net programs I screen for probably don't apply — they're income-tested. If you're looking for help with something specific, tell me what's going on and I can point you in a better direction."
+### Is this the right tool?
 
-If income is between $60,000 and $80,000, screen anyway but flag clearly that eligibility is borderline.
+Use the yearly figure worked out above, with one-time money out and any recent drop counted, and gross pay if they gave it.
+
+**Above $250,000**, no household size changes the answer, so don't ask. Give the closing message below.
+
+**Otherwise, ask who lives in the household before deciding anything from income.** Then compare with the poverty-level table in Step 3:
+
+- **Up to 200% FPL**: run the full screen.
+- **Above 200%, up to 250% FPL**: run the full screen, and say clearly that eligibility is borderline.
+- **Above 250% FPL**: skip the full screen, but check the two programs that reach higher in some states. Ask for the state.
+  - **Children's Medicaid/CHIP**, if there are children under 19: compare with the state's limit in `references/programs.md`.
+  - **LIHEAP**, if they pay for heating or cooling and income is under 400% FPL: some states go up to 60% of state median income. Above 400% FPL, no state's limit reaches them.
+
+  If either might fit, say so and point them to 2-1-1 or the state agency. If neither does, give the closing message.
+
+**Closing message:** "Based on your income, the safety-net programs I screen for probably don't apply — they're income-tested. If you're looking for help with something specific, tell me what's going on and I can point you in a better direction."
+
+Take-home pay above 250% means gross pay is too, so you don't need a paystub to stop there.
 
 ## Step 2: Conversational interview
 
-There are six things you need to ask about that aren't visible in transactions. Ask them naturally, not as a survey. Combine related ones. **Explain why you're asking** — these questions feel intrusive without context.
+There are six things you need to know that aren't visible in transactions (you already asked who is in the household in Step 1, so don't ask again). Ask them naturally, not as a survey. Combine related ones. **Explain why you're asking** — these questions feel intrusive without context.
 
 **The six:**
 
@@ -66,16 +86,16 @@ For each program, calculate likely eligibility from income, household size, and 
 
 These are the **2026 HHS poverty guidelines** for the 48 contiguous states and DC ([Federal Register, January 15, 2026](https://www.federalregister.gov/documents/2026/01/15/2026-00755/annual-update-of-the-hhs-poverty-guidelines)). Alaska and Hawaii have higher guidelines in the same notice. HHS publishes a new set each January: if today is past January 2027, check [aspe.hhs.gov/poverty-guidelines](https://aspe.hhs.gov/poverty-guidelines) for the current year and tell the user which year you used. The multiples below are 100% × the percentage, rounded.
 
-| Household size | 100% FPL | 138% FPL (Medicaid) | 150% FPL (EITC w/o kids guideline) | 185% FPL (WIC) | 200% FPL (most CAA programs) |
-|---|---|---|---|---|---|
-| 1 | $15,960 | $22,025 | $23,940 | $29,526 | $31,920 |
-| 2 | $21,640 | $29,863 | $32,460 | $40,034 | $43,280 |
-| 3 | $27,320 | $37,702 | $40,980 | $50,542 | $54,640 |
-| 4 | $33,000 | $45,540 | $49,500 | $61,050 | $66,000 |
-| 5 | $38,680 | $53,378 | $58,020 | $71,558 | $77,360 |
-| 6 | $44,360 | $61,217 | $66,540 | $82,066 | $88,720 |
-| 7 | $50,040 | $69,055 | $75,060 | $92,574 | $100,080 |
-| 8 | $55,720 | $76,894 | $83,580 | $103,082 | $111,440 |
+| Household size | 100% FPL | 138% FPL (Medicaid) | 150% FPL (EITC w/o kids guideline) | 185% FPL (WIC) | 200% FPL (most CAA programs) | 250% FPL (full-screen cutoff) |
+|---|---|---|---|---|---|---|
+| 1 | $15,960 | $22,025 | $23,940 | $29,526 | $31,920 | $39,900 |
+| 2 | $21,640 | $29,863 | $32,460 | $40,034 | $43,280 | $54,100 |
+| 3 | $27,320 | $37,702 | $40,980 | $50,542 | $54,640 | $68,300 |
+| 4 | $33,000 | $45,540 | $49,500 | $61,050 | $66,000 | $82,500 |
+| 5 | $38,680 | $53,378 | $58,020 | $71,558 | $77,360 | $96,700 |
+| 6 | $44,360 | $61,217 | $66,540 | $82,066 | $88,720 | $110,900 |
+| 7 | $50,040 | $69,055 | $75,060 | $92,574 | $100,080 | $125,100 |
+| 8 | $55,720 | $76,894 | $83,580 | $103,082 | $111,440 | $139,300 |
 
 For each additional person beyond 8, add $5,680 (at 100%).
 
@@ -231,13 +251,13 @@ If the user reports back later that they got the appointment / got enrolled / go
 
 - **Not financial advice.** We're surfacing public eligibility information.
 - **Not a benefits counselor.** Final eligibility comes from the agency, not from us.
-- **Not for users above ~200% FPL** for most programs. EITC has higher cutoffs but most safety-net programs don't.
+- **Not a full screen above 250% FPL.** Most programs stop at 200% or lower; EITC reaches about 240% for some families. Above 250%, only children's health coverage and LIHEAP are worth a check (Step 1).
 - **Not a replacement for a human appointment.** The packet *prepares* the user for the appointment; it doesn't replace it.
 - **Not for emergencies.** If the user is currently being evicted, in food insecurity TODAY, or facing utility shutoff, the response is "Call 2-1-1 right now — they have emergency-response specialists. Then we can also work through this packet for the longer-term enrollments."
 
 ## When the data clearly doesn't fit
 
-If income is way above the threshold, household composition doesn't match the programs (e.g. single high-earner with no dependents), or the user is clearly already getting everything they're eligible for, say so cleanly:
+If income is above 250% FPL and neither Step 1 check fits, household composition doesn't match the programs (e.g. single high-earner with no dependents), or the user is clearly already getting everything they're eligible for, say so cleanly:
 
 > "Based on what I see, you're either above the income range for these programs or you're already enrolled in what you qualify for. If something specific is going on — a job loss, an unexpected expense, helping a family member — tell me what it is and I can suggest something more targeted."
 
