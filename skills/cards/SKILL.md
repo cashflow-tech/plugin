@@ -15,17 +15,17 @@ Most people leave 1-3% on the table by swiping the wrong card. A person spending
 
 ### Step 0: Check whether you're paying interest first
 
-Before any rewards math, check the user's interest cost on their cards:
+Before any rewards math, check the user's interest cost on their cards. Run this beside Step 1's account read, and count only the rows whose account is a `credit_card`. Interest on a loan or a checking account isn't a reason to stop.
 
 ```json
 query { "period": "last_90d", "category": "Interest Charges", "by": ["account"] }
 ```
 
-If any card has interest charges in the trailing 3 months, **stop the rewards workflow and lead with that.** A revolver paying ~22% APR on a $5k balance owes ~$1,100/yr in interest — no card swap recommendation can save more than that, so optimizing rewards while carrying a balance is rearranging deck chairs. Frame it as: "You're paying ~$X/mo in interest, which dwarfs anything I can save you on rewards. The right next step is `/debt`, not `/cards`. Want to switch?"
+A few dollars in 90 days (roughly under $15 across all cards) is usually one late or partial payment, not a carried balance. Mention it in one line and carry on to Step 1. If the cards were charged more than that, **stop the rewards workflow and lead with that.** A revolver paying ~22% APR on a $5k balance owes ~$1,100/yr in interest — no card swap recommendation can save more than that, so optimizing rewards while carrying a balance is rearranging deck chairs. Frame it as: "You're paying ~$X/mo in interest, which dwarfs anything I can save you on rewards. The right next step is `/debt`, not `/cards`. Want to switch?"
 
 If the user insists on continuing the rewards optimization despite carrying a balance, proceed — but call out in the final output that the rewards math assumes pay-in-full going forward.
 
-If interest charges are zero, proceed to Step 1.
+If no card was charged interest, proceed to Step 1.
 
 ### Step 1: Discover the user's cards
 
@@ -52,10 +52,12 @@ Fetch trailing 12 months of spending grouped by category:
 query { "by": ["category"], "type": "expense", "period": "trailing_12m", "top": 30 }
 ```
 
-Then fetch spending broken down by both account and category to see which card is currently being used for what:
+Then see which card is currently being used for what. An account-and-category read returns at most 50 rows, and a household with several accounts has more than that, so ask only for the categories that earn a bonus (the ones mapped in Step 4) and take each account's total separately:
 ```json
-query { "by": ["account", "category"], "type": "expense", "period": "trailing_12m" }
+query { "by": ["account", "category"], "category": ["Restaurants", "Coffee", "Delivery", "Groceries", "Flights", "Hotels", "Rental Car", "Vacation", "Other Travel", "Rideshare", "Public Transit", "Parking", "Fuel", "Streaming", "Music", "Events", "Movies", "Hobbies", "Amazon", "Pharmacy"], "type": "expense", "period": "trailing_12m", "top": 50 }
+query { "by": ["account"], "type": "expense", "period": "trailing_12m" }
 ```
+An account's "everything else" spending is its total in the second read minus its rows in the first. If the rows in the first read add up to noticeably less than its `total`, some were cut off: split the category list in two and read again.
 
 ### Step 3: Drill into top merchants
 
@@ -75,16 +77,18 @@ Cashflow categories don't map 1:1 to card bonus categories. Use this mapping:
 
 | Card reward tier | Cashflow categories |
 |---|---|
-| Dining | Restaurants, Coffee, Takeout, Bars, Fast Food |
+| Dining | Restaurants, Coffee, Delivery |
 | Groceries | Groceries |
-| Travel | Flights, Hotels, Rental Car, Rideshare, Public Transit, Parking, Tolls |
-| Gas | Gas |
-| Streaming | Streaming |
-| Entertainment | Entertainment, Movies, Sports, Concerts, Hobbies |
-| Online shopping | categories where the party is Amazon, Walmart.com, etc. |
-| Transit | Public Transit, Rideshare, Parking, Tolls |
+| Travel | Flights, Hotels, Rental Car, Vacation, Other Travel, Rideshare, Public Transit, Parking |
+| Gas stations | Fuel |
+| Streaming | Streaming, Music |
+| Entertainment | Events, Movies, Hobbies |
+| Online shopping | Amazon, plus other online stores found by party (Walmart.com, etc.) |
+| Transit | Public Transit, Rideshare, Parking |
 | Drugstores | Pharmacy |
 | Everything else | All remaining categories |
+
+**The `Gas` category is the home gas utility bill, not fuel.** Never count it toward a gas-station bonus: it belongs in "everything else".
 
 Some categories (like Rideshare) may qualify under both "travel" and "transit" depending on the card issuer. Use the more favorable interpretation for the user.
 

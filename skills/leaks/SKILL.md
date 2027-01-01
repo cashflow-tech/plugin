@@ -275,7 +275,7 @@ Reporting rules:
 
 ### 6. Unintended leaks — anomalies and double charges
 
-Summary mode returns `anomalies` (`large_unusual`, `large_new_merchant`, `price_changes`) automatically:
+Summary mode returns `anomalies` (`large_unusual`, `price_changes`, and others when there are any) automatically:
 
 ```json
 { "period": "last_30d", "type": "expense" }
@@ -290,7 +290,7 @@ For duplicate purchases (not recurring `twice` from section 1), pull recent deta
 Flag:
 - **Possible double charges** — same amount, same day, different descriptions OR same party charged twice on the same day (exclude known recurring schedules like weekly coffee charges)
 - **Unusually large from a familiar merchant** (`large_unusual`, or compare against recent party history)
-- **Large charges from new merchants** (`large_new_merchant`)
+- **Large charges from new merchants** — Cashflow doesn't flag these. For a large charge in the detail rows from a name you don't recognize, check `query { "detail": true, "party": "<name>", "limit": 5 }` for earlier charges
 - **Price changes on recurring bills** (`price_changes`)
 
 Keep the tone calm: "worth a second look," not "fraud."

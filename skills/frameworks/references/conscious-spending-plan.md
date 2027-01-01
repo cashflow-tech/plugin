@@ -4,7 +4,7 @@ From *I Will Teach You to Be Rich*. Splits **take-home pay** into four buckets:
 
 | Bucket | Sethi's range | Cashflow fact |
 |---|---|---|
-| Fixed costs (rent, utilities, debt payments, insurance, groceries) | 50–60% | `recurring.totals.monthly_expenses` (+ `monthly_financing`); add essential variable spend from the `category_tag` split if the user counts groceries here |
+| Fixed costs (rent, utilities, debt payments, insurance, groceries) | 50–60% | `subscriptions.total.monthly` (+ loan principal from `recurring.totals.monthly_financing`); add essential variable spend from the `category_tag` split if the user counts groceries here |
 | Investments (retirement and long-term) | 10% (Sethi's book) | The summary's `investments`, or `Brokerage Transfer` grouped by party (see the shared reads); payroll 401k contributions are invisible, so ask |
 | Savings (goals, sinking funds) | 5–10% | Net change on accounts tagged `savings-goal` or `emergency-fund` from `account_summary`; if no account carries those tags, use accounts with `type: "savings"` and offer to tag them |
 | Guilt-free spending | 20–35% | What's left after the other three |

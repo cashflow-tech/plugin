@@ -24,14 +24,17 @@ query { "by": ["category"], "period": "trailing_12m", "top": 30 }
 
 From the response, capture:
 - **Annual income** — the `income` field (this includes Wage Advance, Other Income, Salary, Refunds, Interest)
+  - **Check it covers a full year.** Read `query { "granularity": "monthly", "periods": 13 }`: months with `n` at zero came before the first connected account. If the history is shorter than 12 months, `income` is not a yearly figure. With 3 or more full months, average those months (leave out the first, partial one and the current one), multiply by 12 and call it an estimate. With fewer, ask what they earn.
+  - **It is take-home pay.** Bank deposits come after tax and deductions, while most of these programs test **gross** income, which is higher. Ask for gross pay (a paystub shows it) before screening, above all when they are near a limit. If they don't know it, screen with what you have and say the real figure is higher.
+  - **Near-zero income usually means it isn't visible here** (cash, or an account that isn't connected). Ask before treating it as no income.
 - **Salary** vs **other inflows** — separate W-2 wages from EWA, benefits, gigs, deposits
 - **Annual debt service** — sum of `Fees & Charges/Interest Charges` + `Credit Payments/BNPL & Installments` + DTC payday-loan repayments visible in any category
 - **Utility spend** — `Bills & Utilities/Electric`, `/Gas`, `/Water` (LIHEAP relevance scales with this)
 - **Housing spend** — `Housing/Rent` + utilities (rent-burden calculation)
 
-If annual income is **above $60,000**, this skill is almost certainly not the right tool. Tell the user: "Based on your income, the safety-net programs I screen for probably don't apply — they're income-tested. If you're looking for help with something specific, tell me what's going on and I can point you in a better direction."
+Use the full-year figure from above for these cutoffs, never a partial year's total. If annual income is **above $80,000**, this skill is almost certainly not the right tool. Tell the user: "Based on your income, the safety-net programs I screen for probably don't apply — they're income-tested. If you're looking for help with something specific, tell me what's going on and I can point you in a better direction."
 
-If income is between $60k and $80k, screen anyway but flag clearly that eligibility is borderline.
+If income is between $60,000 and $80,000, screen anyway but flag clearly that eligibility is borderline.
 
 ## Step 2: Conversational interview
 

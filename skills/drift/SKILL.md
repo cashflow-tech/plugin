@@ -50,6 +50,20 @@ Bow out if any of these hold:
 
 In either case, tell the user how thin the history is and bow out: "I need at least a year of real activity in both windows. Come back when there's more." Don't compute a drift gap on a baseline that small — the percentages will mislead.
 
+**Check that the prior year is a full one.** The $5,000 floor doesn't catch a history that starts partway through the prior window. Comparing twelve months with seven makes both income and spending look like they soared. Read when activity starts:
+
+```json
+{ "granularity": "monthly", "periods": 25 }
+```
+
+The first month with `n` above zero is where the history begins. If that is later than the month the prior window starts in, compare only the months both years have. Take the first full month after the history begins, move it forward a year, and use it as `start`, with this window's own end date (`range.end`) as `end`:
+
+```json
+{ "start": "<first full month, one year later>", "end": "<range.end>", "compare": "prior_year" }
+```
+
+Use those dates instead of `period` in every later read, and say so: "Your history starts in May 2025, so this compares June to December in both years." Divide by the number of months compared, not 12, in Step 7. If fewer than 6 months match, or either prior figure for the matching months is under $2,500, bow out as above.
+
 A percent change from a negative or near-zero prior figure means nothing (this happens most with `net`, which can swing from −$2,000 to +$40,000). Give the two dollar amounts instead.
 
 ### Step 2: Pull per-group expense changes
@@ -80,7 +94,7 @@ The headline depends on the shape:
 - **Income dropped >10%, and regular pay fell too** — drift isn't the right frame. Acknowledge: "Income is down X% from last year. Let's talk runway, not drift." Suggest `recap` or `burnrate`. Stop here.
 - **Drift gap < −3 pp** — the user moved the other way *on the gap*. Before declaring this a win, check `sources_uses.ratios.savings_rate` and `vs_prior.net` (compare `prior` with the current figure). If savings rate is still negative, or what's left after spending (`net`) dropped year over year, the negative gap is misleading — they're moving slower toward the cliff but still moving toward it. Lead with the savings-rate problem first, *then* show the picture and call out where the apparent gain came from. Often one big change: paid off a car, downsized housing, sold a business, one-time event ended.
 - **|drift gap| ≤ 3 pp** — pacing. Check `sources_uses.ratios.savings_rate` and `net` from the view you're using first: the gap compares growth rates, so it can be near zero while spending is far above income. If the rate is negative, don't say "you're keeping up with income". Lead with the level: "Spending and income moved together, but you still spent $X more than came in." If they are living off investments on purpose, say that is what the shortfall is. Otherwise say it plainly: "You're keeping up with income." Either way, show the categories that moved most regardless, in case anything is surprising.
-- **Drift gap > +3 pp** — the headline drift case. Lead with the number: "Expenses up X%. Income up Y%. Gap: Z percentage points."
+- **Drift gap > +3 pp** — the headline drift case. Lead with the number: "Expenses up X%. Income up Y%. Gap: Z percentage points." Then check the level the same way as above: read `net` and `sources_uses.ratios.savings_rate` from the view you're using. If more went out than came in, that matters more than the growth rates, so say it in the same breath: "and over these 12 months you spent $X more than came in." If they are living off investments on purpose, say that is what the shortfall is.
 
 ### Step 5: Identify the drivers
 
